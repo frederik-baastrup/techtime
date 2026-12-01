@@ -18,7 +18,8 @@ Alt, der er særligt for nichen, ligger i `wp-content/plugins/playform-feeds/src
 - Testet på feedsne 1. dec. 2026 (`php -d memory_limit=3G dev/test-feeds.php [--list=<kategori|underkategori>] <feedmappe>`): ca. 4.800 produkter – lyd 1.200, gaming 830, computer 790, foto-drone 660, smart home 500, mobil-tablet 420, TV 280, netværk 100.
 - Design: accent `#008556` (logoets grønne #00B876 gjort mørkere til hvid tekst), hover `#006B45`, sidefod og topbar næsten sort (`#141716`). Logo `assets/img/logo.svg` (ejerens, 228×28, "techtime | DK"); `logo-white.svg` hvid tekst; favicon = hvidt "t" fra logoet på grønt.
 - Menuikoner: headphones, tv, laptop, gamepad, phone, smarthome, camera, wifi (`playform_icon()` i `inc/helpers.php`).
-- Kategoribilleder, kategoritekster og købsguides mangler (dec. 2026). Guides skrives efter prisgruppe/brug ("bedste høretelefoner under 1000 kr"), så de ikke forældes med hver ny model.
+- Kategoribilleder fra Pexels (`cat-<slug>.jpg` 1600×1100, `-800`, `th-` 240×240): lyd 7241444, tv-projektor 1827054, computer 7888648, gaming 5961235, mobil-tablet 377718, smart-home 36326800, foto-drone 17721107, netvaerk 29711663. Underkategorier bruger forælderens billede.
+- Købsguides mangler (dec. 2026). Guides skrives efter prisgruppe/brug ("bedste høretelefoner under 1000 kr"), så de ikke forældes med hver ny model.
 - Søgemaskiner er slået fra på det midlertidige domæne (`playform_launch()`).
 
 ## Vigtige regler
