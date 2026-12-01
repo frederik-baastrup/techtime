@@ -13,14 +13,14 @@ concurrency:
   cancel-in-progress: false
 
 # Mappen på FTP-kontoen og sitets adresse sættes som repository-variabler (Settings → Secrets and variables →
-# Actions → Variables): SITE_DIR (fx koffee.dk/public_html) og SITE_URL (fx https://koffee.dk).
+# Actions → Variables): SITE_DIR (fx techtime.dk/public_html) og SITE_URL (fx https://techtime.dk).
 # FTP-adgangen ligger i secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
 # Mangler noget af det, springes udrulningen over (sitet er ikke sat op på SiteGround endnu).
-# Indtil koffee.dk peger på SiteGround, ligger sitet på det midlertidige domæne (fundet med ftp-list.yml 4. nov. 2026).
+# Indtil techtime.dk peger på SiteGround, ligger sitet på det midlertidige domæne (fundet med ftp-list.yml 4. nov. 2026).
 # Når hoveddomænet skiftes, omdøber SiteGround mappen – ret så standardværdierne her (eller sæt variablerne).
 env:
-  SITE_DIR: ${{ vars.SITE_DIR || 'frederikb13.sg-host.com/public_html' }}
-  SITE_URL: ${{ vars.SITE_URL || 'https://frederikb13.sg-host.com' }}
+  SITE_DIR: ${{ vars.SITE_DIR || 'frederikb18.sg-host.com/public_html' }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://frederikb18.sg-host.com' }}
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -33,12 +33,12 @@ jobs:
         run: |
           FTP_USER="$FTP_USERNAME"
           echo "FTP_USER=$FTP_USER" >> "$GITHUB_ENV"
-          # Det midlertidige domæne (fx frederikb13.sg-host.com) forsvinder, når hoveddomænet skiftes til koffee.dk.
-          # Kan FTP-værten fra secret'en ikke slås op, bruges koffee.dk (samme SiteGround-server).
+          # Det midlertidige domæne (fx frederikb18.sg-host.com) forsvinder, når hoveddomænet skiftes til techtime.dk.
+          # Kan FTP-værten fra secret'en ikke slås op, bruges techtime.dk (samme SiteGround-server).
           FTP_HOST="$FTP_SERVER"
           if [ -n "$FTP_SERVER" ] && ! getent hosts "$FTP_SERVER" >/dev/null; then
-            echo "FTP-værten fra secret'en findes ikke længere – bruger koffee.dk."
-            FTP_HOST="koffee.dk"
+            echo "FTP-værten fra secret'en findes ikke længere – bruger techtime.dk."
+            FTP_HOST="techtime.dk"
           fi
           echo "FTP_HOST=$FTP_HOST" >> "$GITHUB_ENV"
           if [ -z "$FTP_SERVER" ] || [ -z "$SITE_DIR" ] || [ -z "$SITE_URL" ]; then
@@ -60,27 +60,27 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           VAR_SITE_DIR: ${{ vars.SITE_DIR }}
         run: |
-          # SiteGround omdøber FTP-kontoen (navn@xxx.sg-host.com → navn@koffee.dk), når domænet skiftes.
+          # SiteGround omdøber FTP-kontoen (navn@xxx.sg-host.com → navn@techtime.dk), når domænet skiftes.
           # Virker brugernavnet fra secret'en ikke, prøves den omdøbte konto.
           if ! curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST:21/" >/dev/null 2>&1; then
             case "$FTP_USERNAME" in
               *@*.sg-host.com)
-                ALT="${FTP_USERNAME%@*}@koffee.dk"
+                ALT="${FTP_USERNAME%@*}@techtime.dk"
                 if curl -sS -k --ssl-reqd --user "$ALT:$FTP_PASSWORD" --list-only "ftp://$FTP_HOST:21/" >/dev/null 2>&1; then
                   echo "::add-mask::$ALT"
-                  echo "FTP-kontoen er omdøbt – bruger @koffee.dk."
+                  echo "FTP-kontoen er omdøbt – bruger @techtime.dk."
                   FTP_USER="$ALT"
                   echo "FTP_USER=$ALT" >> "$GITHUB_ENV"
                 fi ;;
             esac
           fi
-          # Når hoveddomænet i SiteGround skiftes til koffee.dk, omdøbes mappen. Findes den nye mappe, bruges den automatisk.
+          # Når hoveddomænet i SiteGround skiftes til techtime.dk, omdøbes mappen. Findes den nye mappe, bruges den automatisk.
           if [ -z "$VAR_SITE_DIR" ] && curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only \
-               "ftp://$FTP_HOST:21/koffee.dk/public_html/" 2>/dev/null | grep -qx "wp-config.php"; then
-            echo "Hoveddomænet er koffee.dk – udruller dertil."
-            SITE_DIR="koffee.dk/public_html"
-            echo "SITE_DIR=koffee.dk/public_html" >> "$GITHUB_ENV"
-            echo "SITE_URL=https://koffee.dk" >> "$GITHUB_ENV"
+               "ftp://$FTP_HOST:21/techtime.dk/public_html/" 2>/dev/null | grep -qx "wp-config.php"; then
+            echo "Hoveddomænet er techtime.dk – udruller dertil."
+            SITE_DIR="techtime.dk/public_html"
+            echo "SITE_DIR=techtime.dk/public_html" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://techtime.dk" >> "$GITHUB_ENV"
           fi
           if ! curl -sS -k --ssl-reqd --user "$FTP_USER:$FTP_PASSWORD" --list-only \
                "ftp://$FTP_HOST:21/$SITE_DIR/" | grep -qx "wp-config.php"; then
