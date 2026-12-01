@@ -1419,15 +1419,15 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .how .note { font-size: 13px; color: var(--ink-3, var(--ink-2)); }
 
 /* Outdoorland: headeren har en meget lys, dæmpet grågrøn baggrund (ejerens ønske 5. nov. 2026). */
-:root { --header-bg: #E6EAE0; }
-.site-header { background: var(--header-bg); border-bottom-color: #D7DDCD; }
-.site-header .search { background: #fff; border-color: #D2D8C8; }
-.site-header__row::before { border-top-color: #D7DDCD !important; }
+:root { --header-bg: #FFFFFF; }
+.site-header { background: #fff; border-bottom-color: #E6E8E7; }
+.site-header .search { background: #fff; border-color: #DDE0DE; }
+.site-header__row::before { border-top-color: #E3E6E4 !important; }
 
 /* Outdoorland: topbar og kampagnebar i mørk skovgrøn (matcher logoet) i stedet for sort. */
 :root { --forest: #141716; --forest-2: #2B2F2D; --sage: #9FD9C2; }
 .campaign-bar { background: var(--forest); }
-.campaign-bar__track, .campaign-bar__track:hover, .campaign-bar__track:focus { color: #DDE3D5; }
+.campaign-bar__track, .campaign-bar__track:hover, .campaign-bar__track:focus { color: #E3E6E4; }
 .campaign-bar__item i { background: var(--sage); }
 .campaign-bar__btn { background: var(--accent); color: #fff; }
 .campaign-bar__btn:hover, .campaign-bar__btn:focus-visible { background: #006B45; color: #fff; }
@@ -1442,24 +1442,24 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .knowledge a:not(.knowledge__sale):hover { color: var(--accent); }
 .mm__title { color: var(--accent); }
 
-/* Outdoorland: lys topbar, en anelse mørkere end headeren (ejerens ønske 5. nov. 2026). */
-.topbar { background: #DBE1D2; color: #4F5B48; border-bottom: 1px solid #D0D7C6; }
+/* Techtime: neutral lys topbar og hvid header (ejerens ønske 1. dec. 2026: mindre grøn). */
+.topbar { background: #F4F5F5; color: #505653; border-bottom: 1px solid #E6E8E7; }
 .topbar b { color: #2B2F2D; }
 .topbar svg { color: #2B2F2D; }
 .topbar__usp li + li { border-left-color: rgba(43, 47, 45, .16); }
-.topbar__ad { color: #5E6A57; }
+.topbar__ad { color: #5E6461; }
 .topbar__ad:hover { color: #2B2F2D; }
 .topbar__tag { border-color: rgba(43, 47, 45, .3); color: #2B2F2D; }
-.topbar__mob, .topbar__mob a { color: #5E6A57; }
+.topbar__mob, .topbar__mob a { color: #5E6461; }
 
 .topbar__mob .topbar__tag:hover { color: #2B2F2D; }
 
 /* ===================== Outdoorland: mere natur (5. nov. 2026) ===================== */
 /* Varm, lys baggrund i stedet for helt hvid */
-body { background: #FAFAF6; }
+body { background: #FFFFFF; }
 
 /* Menuikoner (kun på brede skærme, hvor der er plads) */
-.mm__ico { display: inline-flex; margin-right: 7px; color: var(--accent); transition: transform .25s ease; }
+.mm__ico { display: inline-flex; margin-right: 7px; color: var(--muted); transition: transform .25s ease; }
 .mm__item:hover .mm__ico { transform: translateY(-1px); }
 @media (max-width: 1360px) { .mm__ico { display: none; } }
 
@@ -1473,11 +1473,11 @@ body { background: #FAFAF6; }
 }
 
 /* Sæsonens udstyr */
-.season__card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 30px 32px; border-radius: var(--r-l); background: #E9EDE4; }
+.season__card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 30px 32px; border-radius: var(--r-l); background: #F1F3F2; }
 .season__icon { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .season__kicker { display: block; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
 .season__text h2 { font-size: 26px; margin-bottom: 6px; color: #1C1F1E; }
-.season__text p { margin: 0; color: #4A5543; max-width: 560px; }
+.season__text p { margin: 0; color: #4A4F4C; max-width: 560px; }
 .season__chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 420px; }
 .season__chips a { padding: 9px 14px 8px; border-radius: 999px; background: #fff; border: 1px solid #D9DDDB; font-size: 13.5px; font-weight: 500; color: #1C1F1E; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
 .season__chips a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
