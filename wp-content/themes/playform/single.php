@@ -29,11 +29,11 @@ while ( have_posts() ) :
 			echo '</div>';
 			?>
 			<?php if ( get_post_meta( get_the_ID(), '_pf_hidden', true ) || get_post_meta( get_the_ID(), '_pf_sponsored', true ) ) : // Solgte/sponsorerede artikler skal tydeligt markeres som reklame (markedsføringsloven § 6, stk. 4). ?>
-				<p class="sponsored-note"><b>Annonce</b>Dette er sponsoreret indhold med betalte links.</p>
+				<p class="sponsored-note"><b>Annonce</b>Artiklen er sponsoreret og indeholder betalte links.</p>
 			<?php endif; ?>
 			<h1><?php the_title(); ?></h1>
 			<?php if ( has_excerpt() ) : ?><p class="guide__lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
-			<?php if ( playform_picks() && function_exists( 'playform_method_url' ) ) : // kort note om udvælgelsen lige under introen ?><p class="guide__basis"><?php echo playform_icon( 'info', 15, 1.6 ); // phpcs:ignore ?><span>Vores bud bygger på produktdata, pris og garanti – vi har ikke selv testet dem. <a href="<?php echo esc_url( playform_method_url() ); ?>">Læs mere</a></span></p><?php endif; ?>
+			<?php if ( playform_picks() && function_exists( 'playform_method_url' ) ) : // kort note om udvælgelsen lige under introen ?><p class="guide__basis"><?php echo playform_icon( 'info', 15, 1.6 ); // phpcs:ignore ?><span>Vores bud er baseret på produktdata, pris og garanti – ikke på egne test. <a href="<?php echo esc_url( playform_method_url() ); ?>">Læs mere</a></span></p><?php endif; ?>
 			<?php $checked = (string) get_post_meta( get_the_ID(), '_pf_checked', true ); ?>
 			<div class="guide__meta">
 				<a class="byline" href="<?php echo esc_url( $author['url'] ); ?>" rel="author">
@@ -75,7 +75,7 @@ while ( have_posts() ) :
 			</aside>
 			<div class="guide__body prose">
 				<?php if ( ! playform_picks() && ( str_contains( $html, 'sponsored' ) || str_contains( $html, 'pcard' ) ) ) : // anbefalinger har deres egen boks om metode og provision ?>
-				<p class="guide__note">I guiden finder du links til butikker. Køber du gennem et af dem, kan vi tjene en provision, uden at det koster dig ekstra. Anbefalingerne bygger på produktdata og anmeldelser – provisionen spiller ingen rolle for valget.</p>
+				<p class="guide__note">Der er links til butikker i guiden. Handler du via et af dem, kan vi modtage provision – det ændrer ikke prisen for dig. Produktdata og anmeldelser afgør, hvad vi anbefaler, ikke provisionen.</p>
 				<?php endif; ?>
 				<?php echo $html; // phpcs:ignore -- indholdet er allerede filtreret af the_content ?>
 				<?php
@@ -96,8 +96,8 @@ while ( have_posts() ) :
 					<p class="author-card__bio"><?php echo esc_html( $author['bio'] ); ?></p>
 					<ul class="author-card__stats">
 						<li><b><?php echo esc_html( number_format( $n_guides, 0, ',', '.' ) ); ?></b><span>guides skrevet</span></li>
-						<li><b><?php echo esc_html( number_format( $n_prods, 0, ',', '.' ) ); ?></b><span>produkter i oversigten</span></li>
-						<li><b><?php echo esc_html( (string) $n_shops ); ?></b><span>danske webshops</span></li>
+						<li><b><?php echo esc_html( number_format( $n_prods, 0, ',', '.' ) ); ?></b><span>produkter vi holder øje med</span></li>
+						<li><b><?php echo esc_html( (string) $n_shops ); ?></b><span>danske shops</span></li>
 					</ul>
 					<ul class="author-card__rules">
 						<?php if ( ! get_post_meta( get_the_ID(), '_pf_hidden', true ) && ! get_post_meta( get_the_ID(), '_pf_sponsored', true ) ) : ?><li><?php echo playform_icon( 'check', 14, 1.8 ); // phpcs:ignore ?>Ingen betalte placeringer</li><?php endif; ?>

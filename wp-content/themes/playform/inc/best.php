@@ -1,6 +1,6 @@
 <?php
 /**
- * Købsguides af typen "Vores bud på de 3 bedste X" (omskrevet fra det gamle site).
+ * Købsguides af typen "Vores bud på de 3 bedste X" (Outdoorland: skrives om fra det gamle outdoorland.dk med rigtige produkter fra feedsne).
  *
  * - Ligger på samme URL som på det gamle site: /romaskine-med-vand/ (ikke /viden/…), så de beholder placeringer og links.
  * - Indholdet er almindelig tekst i indlægget. Kun de levende dele (pris, butik, lager, knap) kommer fra shortcodes,
@@ -90,18 +90,18 @@ add_shortcode(
 		$picks = (array) get_post_meta( get_the_ID(), '_pf_picks', true );
 		$with  = count( array_filter( $picks, static fn( $p ) => ! empty( $p['reviews'] ) ) );
 		if ( $picks && $with === count( $picks ) ) {
-			$how = 'Vi har ikke testet produkterne selv. I stedet bygger vores valg på uafhængige anmeldelser fra andre medier (linket ved hvert produkt) og på butikkernes oplysninger om specifikationer, pris og garanti.';
+			$how = 'Vi har ikke haft produkterne til test selv. Valgene hviler på uafhængige anmeldelser fra andre medier – du finder linkene ved hvert produkt – og på specifikationer, pris og garanti fra butikkerne.';
 			$sel = 'anmeldelser og produktdata';
 		} elseif ( $with > 0 ) {
-			$how = 'Vi har ikke testet produkterne selv. Er et produkt anmeldt af et uafhængigt medie, linker vi til anmeldelsen ved produktet. De andre har vi selv vurderet ud fra butikkernes oplysninger om specifikationer, pris og garanti – det fremgår ved hvert produkt.';
+			$how = 'Vi har ikke haft produkterne til test selv. De produkter, som uafhængige medier har anmeldt, linker vi til anmeldelserne af. De øvrige har vi vurderet ud fra specifikationer, pris og garanti fra butikkerne, og det fremgår ved produktet.';
 			$sel = 'anmeldelser og produktdata';
 		} else {
-			$how = 'Vi har ikke testet produkterne selv. Valgene bygger på vores egen vurdering af specifikationer, materialer, pris og garanti, som butikkerne oplyser dem.';
+			$how = 'Vi har ikke haft produkterne til test selv. Valgene er vores egen vurdering, bygget på specifikationer, materialer, pris og garanti fra butikkerne.';
 			$sel = 'produktdata';
 		}
 		return '<aside class="method"><span class="method__title">' . playform_icon( 'check', 16, 1.6 ) . 'Sådan har vi valgt</span>'
-			. '<p>' . $how . ' Vi anvender kunstig intelligens til at finde frem i butikkernes oplysninger og skrive teksten, og hvert tal er tjekket mod dem.' . ' <a href="' . esc_url( playform_method_url() ) . '">Sådan vælger vi produkter</a>.</p>'
-			. '<p>Priser og lager opdateres hver dag. Vi tjener provision, når du køber gennem vores links, men det er ' . $sel . ', der afgør valgene – ikke provisionen. <a href="' . $money . '">Sådan tjener vi penge</a>.</p></aside>';
+			. '<p>' . $how . ' Vi bruger kunstig intelligens til at gennemgå butikkernes produktdata og skrive teksterne – alle tal er tjekket mod butikkernes oplysninger.' . ' <a href="' . esc_url( playform_method_url() ) . '">Sådan vælger vi produkter</a>.</p>'
+			. '<p>Vi opdaterer priser og lagerstatus hver dag. Handler du via vores links, modtager vi provision, men valgene er truffet ud fra ' . $sel . ' og ikke ud fra provision. <a href="' . $money . '">Sådan tjener vi penge</a>.</p></aside>';
 	}
 );
 
@@ -159,7 +159,7 @@ add_shortcode(
 		}
 		$n = count( playform_picks() );
 		$kw = (string) get_post_meta( get_the_ID(), '_pf_keyword', true );
-		$t  = ( $n === 3 ? 'Top 3' : 'Vores valg' ) . ( $kw ? ' – bedste ' . playform_best_kw( $kw ) . ' i overblik' : ' i overblik' );
+		$t  = ( $n === 3 ? 'Vores top 3' : 'Vores valg' ) . ( $kw ? ': det hurtige overblik over bedste ' . playform_best_kw( $kw ) : ': det hurtige overblik' );
 		return $out ? '<div class="tldr"><span class="tldr__title">' . esc_html( $t ) . '</span>' . $out . '</div>' : '';
 	}
 );
@@ -186,14 +186,14 @@ add_shortcode(
 			if ( $alts ) {
 				$a        = playform_card_data( $alts[0] );
 				$ao       = playform_pick_offer( $alts[0]->get_id() );
-				$alt_html = '<div class="pick-alt"><span class="pick-alt__label">' . ( $p ? 'Ikke på lager i øjeblikket' : 'Føres ikke længere' ) . ' – et bud i samme prisleje:</span>'
+				$alt_html = '<div class="pick-alt"><span class="pick-alt__label">' . ( $p ? 'Ikke på lager lige nu' : 'Udgået hos butikkerne' ) . ' – et alternativ til nogenlunde samme pris:</span>'
 					. '<a class="pick-alt__item" href="' . esc_url( $a['url'] ) . '">' . ( $a['image'] ? '<img src="' . esc_url( $a['image'] ) . '" alt="" loading="lazy">' : '' )
 					. '<span><b>' . esc_html( $a['name'] ) . '</b><small>' . esc_html( playform_kr( $a['price'] ) . ' · Hos ' . $a['shop'] ) . '</small></span></a>'
-					. ( $ao ? '<a class="pick-alt__cta" href="' . esc_url( playform_aff_url( $ao['url'], get_post_field( 'post_name', $alts[0]->get_id() ), get_post_field( 'post_name', get_the_ID() ) . '-alternativ' ) ) . '" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Se pris</a><span class="adnote pick-alt__ad"><b>Annonce</b>Provision, hvis du køber</span>' : '' ) . '</div>';
+					. ( $ao ? '<a class="pick-alt__cta" href="' . esc_url( playform_aff_url( $ao['url'], get_post_field( 'post_name', $alts[0]->get_id() ), get_post_field( 'post_name', get_the_ID() ) . '-alternativ' ) ) . '" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Se pris</a><span class="adnote pick-alt__ad"><b>Annonce</b>Provision ved dit køb</span>' : '' ) . '</div>';
 			}
 		}
 		if ( ! $p ) {
-			return '<div class="pick pick--gone"><p>Butikkerne har ikke længere produktet.</p>' . $alt_html . '</div>';
+			return '<div class="pick pick--gone"><p>Produktet er udgået hos vores butikker.</p>' . $alt_html . '</div>';
 		}
 		$id    = $p->get_id();
 		$d     = playform_card_data( $p );
@@ -222,7 +222,7 @@ add_shortcode(
 						?>
 					</span>
 				<?php else : ?>
-					<span class="pick__basis">Ikke afprøvet af os – vurderet ud fra specifikationer, pris og garanti</span>
+					<span class="pick__basis">Vores vurdering af specifikationer, pris og garanti – vi har ikke selv testet den</span>
 				<?php endif; ?>
 				<?php if ( $facts ) : ?>
 					<ul class="pick__facts"><?php foreach ( $facts as $f ) : ?><li><?php echo esc_html( $f ); ?></li><?php endforeach; ?></ul>
@@ -234,12 +234,12 @@ add_shortcode(
 							<?php if ( $d['was'] > $d['price'] ) : ?><s title="<?php echo 'shop' === ( $d['was_src'] ?? '' ) ? 'Butikkens førpris' : 'Laveste pris de 30 dage før tilbuddet'; ?>"><?php echo esc_html( playform_kr( $d['was'] ) ); ?></s><?php endif; ?>
 							<small><?php echo esc_html( $d['sale'] ? 'Tilbud hos ' . $d['shop'] : ( $d['shops'] > 1 ? 'Billigst hos ' . $d['shop'] . ' · ' . $d['shops'] . ' butikker' : 'Hos ' . $d['shop'] ) ); ?></small>
 						<?php else : ?>
-							<b class="pick__out">Ikke på lager i øjeblikket</b>
+							<b class="pick__out">Lige nu ikke på lager</b>
 						<?php endif; ?>
 					</div>
 					<?php if ( $offer ) : ?>
 						<a class="btn-shop pick__cta" href="<?php echo esc_url( playform_aff_url( $offer['url'], get_post_field( 'post_name', $p->get_id() ), get_post_field( 'post_name', get_the_ID() ) ) ); ?>" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Se pris hos <?php echo esc_html( $offer['shop'] ); ?> <?php echo playform_icon( 'external', 16 ); // phpcs:ignore ?></a>
-						<span class="adnote pick__adnote"><b>Annonce</b>Vi tjener provision, hvis du køber via knappen.</span>
+						<span class="adnote pick__adnote"><b>Annonce</b>Vi modtager provision ved køb via knappen.</span>
 					<?php else : ?>
 						<a class="pick__more" href="<?php echo esc_url( $d['url'] ); ?>">Se produktet</a>
 					<?php endif; ?>
@@ -268,7 +268,7 @@ add_shortcode(
 				. ( $d['in_stock'] ? esc_html( playform_kr( $d['price'] ) ) : 'Ikke på lager' ) . '</td><td>' . esc_html( implode( ' · ', playform_pick_facts( $p->get_id() ) ) ?: '–' ) . '</td><td>'
 				. ( empty( $pick['reviews'] ) ? 'Vores vurdering' : 'Anmeldt' ) . '</td></tr>';
 		}
-		return $rows ? '<table><thead><tr><th>Model</th><th>Bedst til</th><th>Aktuel pris</th><th>Fakta</th><th>Grundlag</th></tr></thead><tbody>' . $rows . '</tbody></table>' : '';
+		return $rows ? '<table><thead><tr><th>Model</th><th>Bedst til</th><th>Pris i dag</th><th>Fakta</th><th>Grundlag</th></tr></thead><tbody>' . $rows . '</tbody></table>' : '';
 	}
 );
 
@@ -320,13 +320,13 @@ add_shortcode(
 		$label = $term instanceof WP_Term ? mb_strtolower( playform_cat_label( $term ) ) : '';
 		if ( count( $sale ) >= min( 4, $n ) ) {
 			$title = $label ? 'Tilbud på ' . $label . ' lige nu' : 'Tilbud lige nu';
-			$note  = 'Tilbud, butikkerne selv har sat (højst ' . ( class_exists( '\\Playform\\Feeds\\Sales' ) ? \Playform\Feeds\Sales::DAYS : 14 ) . ' dage gamle). De hører ikke til vores anbefaling – tjek altid den endelige pris hos butikken.';
+			$note  = 'Det er butikkernes egne tilbud, højst ' . ( class_exists( '\\Playform\\Feeds\\Sales' ) ? \Playform\Feeds\Sales::DAYS : 14 ) . ' dage gamle, og de er ikke en del af vores anbefaling. Tjek altid den endelige pris hos butikken selv.';
 		} elseif ( $sale ) {
 			$title = 'Tilbud og populære modeller';
-			$note  = 'Øverst står butikkernes egne tilbud, derefter et udvalg af modeller på lager, der skifter løbende – ikke en del af vores anbefaling.';
+			$note  = 'Butikkernes egne tilbud ligger først, og bagefter kommer et skiftende udvalg af modeller på lager. De hører ikke til vores anbefaling.';
 		} else {
 			$title = 'Flere populære modeller';
-			$note  = 'Modeller på lager hos vores butikker i et udvalg, der skifter – ikke en del af vores anbefaling.';
+			$note  = 'Her er et skiftende udvalg af modeller, som vores butikker har på lager – de hører ikke til vores anbefaling.';
 		}
 		ob_start();
 		echo '<h2>' . esc_html( $title ) . '</h2><p class="more-note">' . esc_html( $note ) . '</p><div class="grid grid--4 guide-products">';
@@ -435,31 +435,12 @@ add_filter(
 );
 
 /**
- * Gamle adresser fra det tidligere koffee.dk, der ikke findes mere: sti => ny adresse (301) eller 410 (fjernet).
- * Købsguiderne (content/best/) og artiklerne (content/legacy-posts.php, importeres 1:1) ligger på præcis de gamle
- * adresser, så de står ikke her. /privatlivspolitik/ findes også på det nye site (standardside).
+ * Gamle adresser fra det tidligere outdoorland.dk, der ikke findes mere: sti => ny adresse (301) eller 410 (fjernet).
+ * De gamle købsguides ligger på deres gamle adresser: skrevet om i content/best/ eller flyttet 1:1 (content/legacy-posts.php).
+ * Artiklerne beholder deres adresser (de importeres 1:1, se playform_import_legacy_posts()), så de står ikke her.
  */
 function playform_legacy_redirects(): array {
-	return [
-		// Sider fra det gamle site
-		'om-os'   => '/saadan-fungerer-det/',     // "Koffee.dk – Din guide til den bedste kaffe" (om siden)
-		'annonce' => '/saadan-tjener-vi-penge/', // annonceinformation
-		// Kategorier fra det gamle site
-		'inspiration' => '/viden/',
-		'guides'      => '/viden/',
-		'artikler'    => '/viden/',
-		'koebsguides' => '/koebsguide/',
-		'category/koebsguides' => '/koebsguide/',
-		'category/inspiration' => '/viden/',
-		'category/guides'      => '/viden/',
-		'category/artikler'    => '/viden/',
-		'category/annonce'     => '/viden/',
-		// Gamle sitemaps fra Yoast i Search Console
-		'sitemap_index.xml'    => '/wp-sitemap.xml',
-		'post-sitemap.xml'     => '/wp-sitemap.xml',
-		'page-sitemap.xml'     => '/wp-sitemap.xml',
-		'category-sitemap.xml' => '/wp-sitemap.xml',
-	];
+	return [];
 }
 
 add_action(
@@ -544,6 +525,11 @@ function playform_seed_best(): void {
 		}
 		if ( $existing ) {
 			$post = $existing[0];
+			// En gammel artikel, der er flyttet 1:1 fra det gamle site, erstattes af den omskrevne guide på samme adresse.
+			if ( get_post_meta( $post->ID, '_pf_legacy_post', true ) && ! get_post_meta( $post->ID, '_pf_hidden', true ) ) {
+				delete_post_meta( $post->ID, '_pf_legacy_post' );
+				update_post_meta( $post->ID, '_pf_seed_hash', md5( $post->post_content ) );
+			}
 			if ( get_post_meta( $post->ID, '_pf_seed_hash', true ) !== md5( $post->post_content ) ) {
 				$id = $post->ID; // redaktøren har rettet teksten – lad den være
 			} else {
@@ -562,6 +548,7 @@ function playform_seed_best(): void {
 		}
 		update_post_meta( $id, '_pf_picks', $a['picks'] ?? [] );
 		update_post_meta( $id, '_pf_keyword', playform_guide_keyword( $a ) );
+		update_post_meta( $id, '_pf_seo_title', (string) ( $a['seo_title'] ?? '' ) ); // fx vejledninger uden produktvalg (/baalhytte/)
 		update_post_meta( $id, '_pf_more_cat', (string) ( $a['more_cat'] ?? '' ) );
 		$root[ $a['slug'] ] = (int) $id;
 	}
@@ -628,14 +615,14 @@ function playform_guide_test_note( array $a ): string {
 		$rev = $rev || ! empty( $pk['reviews'] );
 	}
 	// Overskriften uden ordet "test" (Google viser ofte overskrifter i søgeresultatet – jf. Forbrugerombudsmandens sag mod Obsidian Media).
-	$h  = '<h2>Har vi selv prøvet modellerne?</h2>' . "\n";
-	$h .= '<p>Mange googler <b>' . $kw . ' test</b> eller "bedste ' . playform_best_kw( $kw ) . ' i test", inden de vælger. Det her er ikke en ' . $kw . ' test: Produkterne har vi ikke testet selv. '
-		. 'Forarbejdet har vi til gengæld gjort for dig – vores bud på bedste ' . playform_best_kw( $kw ) . ' bygger på butikkernes produktdata, aktuelle priser og lagerstatus'
-		. ( $rev ? ' samt uafhængige anmeldelser og tests fra andre medier af nøjagtig de samme modeller' : '' ) . ".</p>\n";
+	$h  = '<h2>Har vi selv haft udstyret med på tur?</h2>' . "\n";
+	$h .= '<p>Rigtig mange søger på <b>' . $kw . ' test</b> eller "bedste ' . playform_best_kw( $kw ) . ' i test", før de køber. Det her er ikke en ' . $kw . ' test – vi har ikke haft produkterne til test selv. '
+		. 'Til gengæld har vi lavet forarbejdet: Vores bud på bedste ' . playform_best_kw( $kw ) . ' er bygget på produktdata, priser og lagerstatus fra butikkerne'
+		. ( $rev ? ' og på uafhængige anmeldelser og tests fra andre medier af de helt samme modeller' : '' ) . ".</p>\n";
 	$h .= '<p>' . ( $rev
-		? 'Leder du efter en egentlig ' . $kw . ' test, finder du linkene til anmeldelserne ved de enkelte modeller længere oppe.'
-		: 'Finder du en ' . $kw . ' test hos et uafhængigt medie, så sammenlign gerne med valgene her. Hvor der er anmeldelser af nøjagtig samme model, har vi linket til dem.' )
-		. ' Priser og lager opdateres hver dag, så prisen, du ser, er den aktuelle hos de butikker, vi samarbejder med.</p>' . "\n";
+		? 'Vil du have en egentlig ' . $kw . ' test, så følg linkene til anmeldelserne ved hver enkelt model ovenfor.'
+		: 'Findes der en ' . $kw . ' test fra et uafhængigt medie, er det klogt at holde den op mod valgene her. Hvor der findes en anmeldelse af præcis den samme model, linker vi til den.' )
+		. ' Vi opdaterer priser og lager hver dag, så du ser den aktuelle pris hos de butikker, vi samarbejder med.</p>' . "\n";
 	return $h;
 }
 
@@ -664,7 +651,7 @@ function playform_best_html( array $a ): string {
 				$h   .= '<a class="review-card" href="' . esc_url( $r[1] ) . '" target="_blank" rel="noopener">'
 					. '<span class="review-card__icon">' . playform_icon( 'check', 20, 2 ) . '</span>'
 					. '<span class="review-card__body"><small>Uafhængig anmeldelse</small><b>Anmeldelse af ' . esc_html( $pk['name'] ) . ' hos ' . esc_html( $r[0] ) . '</b>'
-					. '<span>Hele anmeldelsen kan du læse hos ' . esc_html( $host ) . '</span></span>'
+					. '<span>Læs hele anmeldelsen på ' . esc_html( $host ) . '</span></span>'
 					. '<span class="review-card__go">' . playform_icon( 'external', 18 ) . "</span></a>\n";
 			}
 			if ( ! empty( $pk['good'] ) || ! empty( $pk['less'] ) ) {
@@ -673,7 +660,7 @@ function playform_best_html( array $a ): string {
 			}
 		}
 		if ( count( $a['picks'] ) > 1 ) {
-			$h .= '<h2>Bedste ' . esc_html( playform_guide_keyword( $a ) ) . ': ' . ( count( $a['picks'] ) === 3 ? 'vores top 3' : 'vores valg' ) . ' side om side' . "</h2>\n[fitbase_tabel]\n";
+			$h .= '<h2>Bedste ' . esc_html( playform_guide_keyword( $a ) ) . ': overblik over ' . ( count( $a['picks'] ) === 3 ? 'vores top 3' : 'vores valg' ) . "</h2>\n[fitbase_tabel]\n";
 		}
 	}
 	if ( ! empty( $a['more_cat'] ) ) {
@@ -738,6 +725,50 @@ add_action(
 	}
 );
 
+/**
+ * Ingen påstand om egne test (projektregel): de gamle guides fra outdoorland.dk (flyttet 1:1) brugte ord som
+ * "bedst i test" og "Test & købsguide". De vises uden – i titel, tekst, SEO-titel og uddrag. Solgte artikler
+ * (skjulte, _pf_hidden) røres ikke: deres tekst må aldrig ændres.
+ */
+function playform_no_test_claims( string $text ): string {
+	$map = [
+		'/\s*[\(\[]\s*test\s*(?:&amp;|&|og|\+)\s*købsguide\s*[\)\]]/iu' => ' (købsguide)',
+		'/\btest\s*(?:&amp;|&|og|\+)\s*købsguide\b/iu'                 => 'Købsguide',
+		'/\bbedst(?:e)? i test(?:en)?\b/iu'                               => 'bedste',
+		'/\s+i test(?:en)?\b/iu'                                         => '',
+		'/\btestvinder(?:en)?\b/iu'                                        => 'vores favorit',
+		'/\bvinder(?:en)? af (?:vores )?test(?:en)?\b/iu'                  => 'vores favorit',
+		'/\bVi har (?:selv )?test(?:et|ede)\b/u'                           => 'Vi har sammenlignet',
+		'/\bvi har (?:selv )?test(?:et|ede)\b/iu'                          => 'vi har sammenlignet',
+		'/\bi vores test\b/iu'                                             => 'i vores sammenligning',
+		'/\bvores test\b/iu'                                               => 'vores sammenligning',
+		'/\btest(?:en)? af\b/iu'                                           => 'guide til',
+		'/\s*[|–-]\s*test\s*(?=[|–-]|$)/iu'                                => '',
+		'/\btest\b/iu'                                                     => 'guide',
+	];
+	// Kun tekst – aldrig inde i HTML-tags (links til andre sites kan have "test" i adressen).
+	return (string) preg_replace_callback(
+		'/(<[^>]*>)|([^<]+)/u',
+		static fn( $m ) => '' !== ( $m[1] ?? '' ) ? $m[1] : (string) preg_replace( array_keys( $map ), array_values( $map ), $m[2] ),
+		$text
+	);
+}
+
+function playform_is_legacy_guide( $post = null ): bool {
+	$post = get_post( $post );
+	return $post && 'post' === $post->post_type && get_post_meta( $post->ID, '_pf_legacy_post', true ) && ! get_post_meta( $post->ID, '_pf_hidden', true );
+}
+
+add_filter( 'the_title', static fn( $title, $id = 0 ) => $id && playform_is_legacy_guide( $id ) ? playform_no_test_claims( (string) $title ) : $title, 10, 2 );
+add_filter( 'the_content', static fn( $c ) => playform_is_legacy_guide() ? playform_no_test_claims( (string) $c ) : $c, 20 );
+add_filter( 'get_the_excerpt', static fn( $e, $post = null ) => playform_is_legacy_guide( $post ) ? playform_no_test_claims( (string) $e ) : $e, 10, 2 );
+add_filter( 'document_title_parts', static function ( array $parts ): array {
+	if ( is_singular( 'post' ) && playform_is_legacy_guide() && isset( $parts['title'] ) ) {
+		$parts['title'] = playform_no_test_claims( (string) $parts['title'] );
+	}
+	return $parts;
+} );
+
 /** Sidetitel i Google for købsguides: "Bedste <søgeord> 2026 → Vores top 4". */
 add_filter(
 	'document_title_parts',
@@ -751,7 +782,8 @@ add_filter(
 			return $parts;
 		}
 		$n              = count( (array) get_post_meta( $id, '_pf_picks', true ) );
-		$parts['title'] = 'Bedste ' . playform_best_kw( $kw ) . ' ' . wp_date( 'Y' ) . ( $n > 1 ? ' → Se vores top ' . $n : ' – købsguide' );
+		$own            = (string) get_post_meta( $id, '_pf_seo_title', true );
+		$parts['title'] = '' !== $own ? $own : 'Bedste ' . playform_best_kw( $kw ) . ' ' . wp_date( 'Y' ) . ( $n > 1 ? ' → Se vores top ' . $n : ' – købsguide' );
 		// Domænet kommer kun med, når der er plads (ca. 65 tegn i alt) – ejerens ønske 6. nov. 2026.
 		$site = ucfirst( (string) playform_site( 'domain' ) );
 		if ( mb_strlen( $parts['title'] . ' – ' . $site ) > 65 ) {

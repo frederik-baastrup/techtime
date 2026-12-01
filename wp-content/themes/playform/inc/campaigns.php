@@ -35,7 +35,7 @@ function playform_campaign_defs(): array {
 		'black-friday'    => [
 			'name'   => 'Black Friday',
 			'title'  => "Black Friday – Tilbud på $niche",
-			'intro'  => "Går du med tanken om en ny espressomaskine eller en bedre kværn, er november et godt tidspunkt at kigge. Hele måneden samler vi de tilbud på $niche, som butikkerne selv har lagt ud – kun $from. Find maskinen eller tilbehøret, og gennemfør købet hos butikken.",
+			'intro'  => "Find julegaver og opgraderinger med Black Friday-tilbud på $niche. Gennem hele november henter vi butikkernes egne tilbud $from, så høretelefoner, TV og computere kan sammenlignes på én side. Du køber direkte hos forhandleren.",
 			'period' => static function ( int $y ): array {
 				$tz  = wp_timezone();
 				$cm  = playform_black_friday( $y )->modify( '+3 days' ); // Cyber Monday
@@ -46,19 +46,19 @@ function playform_campaign_defs(): array {
 		'januarudsalg'    => [
 			'name'   => 'Januarudsalg',
 			'title'  => "Januarudsalg – Tilbud på $niche",
-			'intro'  => "Nyt år, ny morgenrutine? I januar viser vi udsalget på $niche $from samlet her, så du kan sammenligne maskiner, kværne og tilbehør i ro og mag. Selve købet sker hos webshoppen.",
+			'intro'  => "Januar er tid til at planlægge årets ture. Her finder du udsalg på $niche $from, så du kan sammenligne priserne. Når valget er truffet, handler du hos butikken.",
 			'period' => static fn( int $y ): array => [ new DateTimeImmutable( "$y-01-01", wp_timezone() ), new DateTimeImmutable( "$y-01-31", wp_timezone() ) ],
 		],
 		'sommerudsalg'    => [
 			'name'   => 'Sommerudsalg',
 			'title'  => "Sommerudsalg – Tilbud på $niche",
-			'intro'  => "Sommer er cold brew og iskaffe på terrassen. Her er butikkernes sommerudsalg på $niche $from i ét overblik – fra maskiner og kværne til termokrus og bønner. Klik videre, når du vil købe.",
+			'intro'  => "Mangler du noget til sommerens ture? Se sommerudsalget på $niche $from samlet her, fra soveposer til vandresko. Købet sker i webshoppen.",
 			'period' => static fn( int $y ): array => [ new DateTimeImmutable( "$y-06-25", wp_timezone() ), new DateTimeImmutable( "$y-08-10", wp_timezone() ) ],
 		],
 		'efteraarstilbud' => [
 			'name'   => 'Efterårstilbud',
 			'title'  => "Efterårstilbud – Tilbud på $niche",
-			'intro'  => "Når dagene bliver kortere, smager en god kop kaffe ekstra godt. Se efterårstilbud på $niche $from, og sammenlign dem på én side, før du handler hos butikken.",
+			'intro'  => "Efteråret byder på klar luft og gode vandredage. Se efterårstilbud på $niche $from, og find det, du mangler, på én side. Du klikker videre og handler hos butikken.",
 			'period' => static fn( int $y ): array => [ new DateTimeImmutable( "$y-09-15", wp_timezone() ), new DateTimeImmutable( "$y-10-31", wp_timezone() ) ],
 		],
 	];
@@ -112,7 +112,7 @@ function playform_campaign_url( string $slug ): string {
 function playform_campaign_bar_text( string $slug, ?DateTimeImmutable $day = null ): array {
 	$day   = $day ?: playform_campaign_today();
 	$niche = playform_site( 'niche' );
-	$pitch = [ "Kaffeudstyr på tilbud fra vores partnerbutikker – se overblikket", 'Kun tilbud fra de seneste 14 dage' ];
+	$pitch = [ "Elektronik på tilbud fra vores butikker – kig her", 'Tilbuddene er højst 14 dage gamle' ];
 	if ( $slug === 'black-friday' ) {
 		$bf   = playform_black_friday( (int) $day->format( 'Y' ) );
 		$days = (int) $day->diff( $bf )->format( '%r%a' );
@@ -120,21 +120,21 @@ function playform_campaign_bar_text( string $slug, ?DateTimeImmutable $day = nul
 			return [ 'Kæmpe besparelser til Black Month', 'Se de vilde tilbud hos butikkerne her!' ]; // ejerens tekst 4. nov. 2026
 		}
 		if ( $days > 1 ) {
-			return [ "Black Friday om $days dage", [ 'De første tilbud er allerede ude', $pitch[1] ] ];
+			return [ "Black Friday om $days dage", [ 'De første tilbud er ude – kig forbi', $pitch[1] ] ];
 		}
 		if ( $days === 1 ) {
-			return [ 'Black Friday i morgen', [ 'De første tilbud er allerede ude', $pitch[1] ] ];
+			return [ 'Black Friday i morgen', [ 'De første tilbud er ude – kig forbi', $pitch[1] ] ];
 		}
 		if ( $days === 0 ) {
-			return [ 'Black Friday', [ 'Det er i dag – se tilbuddene her', $pitch[1] ] ];
+			return [ 'Black Friday', [ 'Det er i dag – tilbuddene står klar', $pitch[1] ] ];
 		}
 		if ( $days >= -2 ) {
-			return [ 'Black Weekend', [ 'Weekenden byder på flere tilbud', $pitch[0] ] ];
+			return [ 'Black Weekend', [ 'Tilbuddene løber hele weekenden', $pitch[0] ] ];
 		}
 		if ( $days === -3 ) {
-			return [ 'Cyber Monday', [ 'Sidste chance for flere af tilbuddene', $pitch[0] ] ];
+			return [ 'Cyber Monday', [ 'Sidste udkald for mange tilbud', $pitch[0] ] ];
 		}
-		return [ 'Black Month', [ 'Black Month slutter snart', $pitch[1] ] ];
+		return [ 'Black Month', [ 'Black Month er ved at slutte', $pitch[1] ] ];
 	}
 	$def = playform_campaign_defs()[ $slug ];
 	return [ $def['name'], $pitch ];
@@ -175,7 +175,7 @@ function playform_campaign_page_text( string $slug ): array {
 		$when = $slug === 'black-friday'
 			? 'Black Friday er ' . wp_date( 'j. F Y', playform_black_friday( (int) $s->format( 'Y' ) )->getTimestamp() )
 			: $def['name'] . ' starter ' . wp_date( 'j. F Y', $s->getTimestamp() );
-		$note = $def['name'] . ' er ikke i gang lige nu. ' . $when . '. Til den tid kan du se, hvad butikkerne har på tilbud i dag.';
+		$note = $def['name'] . ' er ikke i gang lige nu. ' . $when . '. Indtil videre kan du finde butikkernes nuværende tilbud her.';
 	}
 	return [ 'title' => $def['title'], 'intro' => $def['intro'], 'note' => $note ];
 }

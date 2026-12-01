@@ -15,7 +15,7 @@ jobs:
       - name: Tjek sitet
         shell: bash {0}
         run: |
-          URL="${{ github.event.inputs.url }}"; [ -z "$URL" ] && URL="${{ vars.SITE_URL }}"; [ -z "$URL" ] && URL="https://koffee.dk"
+          URL="${{ github.event.inputs.url }}"; [ -z "$URL" ] && URL="${{ vars.SITE_URL }}"; [ -z "$URL" ] && URL="https://frederikb12.sg-host.com"
           python3 dev/seo-audit.py "$URL" 180 > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
           cat report.md

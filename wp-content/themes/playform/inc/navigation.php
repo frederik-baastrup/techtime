@@ -130,84 +130,35 @@ function playform_category_thumb( string $slug ): string {
  */
 function playform_menu_spec(): array {
 	return [
-		[ 'kaffemaskiner', null ],
-		[ 'espressomaskiner', null ],
-		[ 'kaffekvaerne', null ],
-		[ 'kaffebrygning', null ],
-		[ 'maelkeskummere', null ],
-		[ 'kopper-termo', null ],
-		[ 'baristaudstyr', null ],
-		[ 'kaffe', null ],
+		[ 'lyd', null ],
+		[ 'tv-projektor', null ],
+		[ 'computer', null ],
+		[ 'gaming', null ],
+		[ 'mobil-tablet', null ],
+		[ 'smart-home', null ],
+		[ 'foto-drone', null ],
+		[ 'netvaerk', null ],
 	];
 }
 
-/** Koffee: små linjeikoner foran menupunkterne (vises på brede skærme). slug => ikon i playform_icon(). */
+/** Techtime: små linjeikoner foran menupunkterne (vises på brede skærme). slug => ikon i playform_icon(). */
 function playform_menu_icons(): array {
-	return [ 'kaffemaskiner' => 'k-machine', 'espressomaskiner' => 'k-espresso', 'kaffekvaerne' => 'k-grinder', 'kaffebrygning' => 'k-dripper', 'maelkeskummere' => 'k-pitcher', 'kopper-termo' => 'k-cup', 'baristaudstyr' => 'k-tamper', 'kaffe' => 'k-bean' ];
+	return [ 'lyd' => 'headphones', 'tv-projektor' => 'tv', 'computer' => 'laptop', 'gaming' => 'gamepad', 'mobil-tablet' => 'phone', 'smart-home' => 'smarthome', 'foto-drone' => 'camera', 'netvaerk' => 'wifi' ];
 }
 
-/** Visningsnavne fra menuen (fx "Kaffekværne" for kategorien "Kaffekværn"), slug => navn. */
+/** Visningsnavne fra menuen (fx "Romaskiner" for kategorien "Romaskine"), slug => navn. */
 function playform_menu_labels(): array {
-	// Underkategorierne hedder ental (som folk søger), men i menu, faner og "Tilbud på …" læser flertal bedst.
+	// Kategorierne hedder ental (som folk søger), men i menu, faner og "Tilbud på …" læser flertal bedst.
 	$out = [
 		// Hovedkategorier: korte navne i topmenuen.
-		'kaffemaskiner'    => 'Kaffemaskiner',
-		'espressomaskiner' => 'Espressomaskiner',
-		'kaffekvaerne'     => 'Kaffekværne',
-		'kaffebrygning'    => 'Kaffebrygning',
-		'maelkeskummere'   => 'Mælkeskummere',
-		'kopper-termo'     => 'Kopper & termo',
-		'baristaudstyr'    => 'Baristaudstyr',
-		'kaffe'            => 'Kaffe & bønner',
-		// Underkategorier i flertal.
-		'filterkaffemaskine'          => 'Filterkaffemaskiner',
-		'kaffemaskine-med-kvaern'     => 'Kaffemaskiner med kværn',
-		'kaffemaskine-med-termokande' => 'Kaffemaskiner med termokande',
-		'moccamaster'                 => 'Moccamaster',
-		'kapselmaskine'               => 'Kapselmaskiner',
-		'kaffemaskine-til-1-kop'      => 'Kaffemaskiner til 1 kop',
-		'kaffemaskine-til-kontoret' => 'Kaffemaskiner til kontoret',
-		'fuldautomatisk-espressomaskine' => 'Fuldautomatiske espressomaskiner',
-		'semiautomatisk-espressomaskine' => 'Semiautomatiske espressomaskiner',
-		'espressomaskine-med-kvaern'  => 'Espressomaskiner med kværn',
-		'manuel-espressomaskine'      => 'Manuelle espressomaskiner',
-		'sage-espressomaskine'        => 'Sage espressomaskiner',
-		'delonghi-espressomaskine'    => "De'Longhi espressomaskiner",
-		'espressomaskine-med-maelkeskummer' => 'Espressomaskiner med mælkeskummer',
-		'elektrisk-kaffekvaern'       => 'Elektriske kaffekværne',
-		'manuel-kaffekvaern'          => 'Manuelle kaffekværne',
-		'espressokvaern'              => 'Espressokværne',
-		'pour-over'                   => 'Pour over',
-		'stempelkande'                => 'Stempelkander',
-		'espressokande'               => 'Espressokander',
-		'aeropress'                   => 'Aeropress',
-		'cold-brew'                   => 'Cold brew',
-		'kaffefilter'                 => 'Kaffefiltre',
-		'kedel-til-kaffe'             => 'Kedler til kaffe',
-		'kaffekande'                  => 'Kaffekander',
-		'elektrisk-maelkeskummer'     => 'Elektriske mælkeskummere',
-		'manuel-maelkeskummer'        => 'Manuelle mælkeskummere',
-		'maelkekande'                 => 'Mælkekander',
-		'espressokopper'              => 'Espressokopper',
-		'cappuccinokopper'            => 'Cappuccino- og lattekopper',
-		'kaffekrus'                   => 'Kaffekrus',
-		'termokande'                  => 'Termokander',
-		'termokrus'                   => 'Termokrus',
-		'termoflaske'                 => 'Termoflasker',
-		'tamper'                      => 'Tampere',
-		'portafilter'                 => 'Portafiltre',
-		'kaffevaegt'                  => 'Kaffevægte',
-		'knock-box'                   => 'Knock boxes',
-		'afkalkning'                  => 'Afkalkning og rengøring',
-		'kaffedaase'                  => 'Kaffedåser',
-		'wdt-og-dosering'             => 'WDT og dosering',
-		'hele-kaffeboenner'           => 'Hele kaffebønner',
-		'espressoboenner'             => 'Espressobønner',
-		'formalet-kaffe'              => 'Formalet kaffe',
-		'koffeinfri-kaffe'            => 'Koffeinfri kaffe',
-		'kaffeabonnement'             => 'Kaffeabonnementer',
-		'kaffekapsler'                => 'Kaffekapsler',
-		'oekologisk-kaffe'            => 'Økologisk kaffe',
+		'lyd'              => 'Lyd',
+		'tv-projektor'     => 'TV',
+		'computer'         => 'Computer',
+		'gaming'           => 'Gaming',
+		'mobil-tablet'     => 'Mobil',
+		'smart-home'       => 'Smart home',
+		'foto-drone'       => 'Foto & drone',
+		'netvaerk'         => 'Netværk',
 	];
 	foreach ( playform_menu_spec() as [ $slug, $cats ] ) {
 		if ( isset( playform_virtual_groups()[ $slug ] ) ) {
@@ -271,7 +222,7 @@ function playform_menu(): array {
 		}
 		if ( $cats === null ) {
 			$cats = array_map( static fn( $s ) => $s[1]['sub'], playform_sub_links( $slug ) );
-			// Ingen underkategorier med produkter: vis kategorien selv, så menupanelet ikke står tomt.
+			// Ingen underkategorier (fx Pizzaskærere): vis kategorien selv, så menupanelet ikke står tomt.
 			$cats = $cats ?: [ $slug ];
 		}
 		$primary = [];
@@ -313,7 +264,7 @@ function playform_menu(): array {
 /** Populære kategorier, der vises i søgefeltet, før man har skrevet noget. */
 function playform_search_shortcuts(): array {
 	$out = [];
-	foreach ( [ 'fuldautomatisk-espressomaskine', 'semiautomatisk-espressomaskine', 'filterkaffemaskine', 'elektrisk-kaffekvaern', 'manuel-kaffekvaern', 'pour-over', 'elektrisk-maelkeskummer', 'hele-kaffeboenner' ] as $slug ) {
+	foreach ( [ 'hoeretelefoner', 'tv', 'baerbare', 'konsoller', 'mobiltelefoner', 'robotstoevsugere', 'droner', 'mesh-wifi' ] as $slug ) {
 		$t = get_term_by( 'slug', $slug, 'product_cat' );
 		if ( $t && $t->count > 0 ) {
 			$out[] = [ $t->name, get_term_link( $t ) ];
@@ -325,29 +276,10 @@ function playform_search_shortcuts(): array {
 /** "Populære" i sidefoden: [ visningsnavn, kategori-slug ]. */
 function playform_footer_popular(): array {
 	return [
-		[ 'Fuldautomatiske espressomaskiner', 'fuldautomatisk-espressomaskine' ],
-		[ 'Filterkaffemaskiner', 'filterkaffemaskine' ],
-		[ 'Elektriske kaffekværne', 'elektrisk-kaffekvaern' ],
-		[ 'Mælkeskummere', 'maelkeskummere' ],
-		[ 'Hele kaffebønner', 'hele-kaffeboenner' ],
+		[ 'Høretelefoner', 'hoeretelefoner' ],
+		[ 'TV', 'tv' ],
+		[ 'Bærbare computere', 'baerbare' ],
+		[ 'Spillekonsoller', 'konsoller' ],
+		[ 'Robotstøvsugere', 'robotstoevsugere' ],
 	];
-}
-
-/**
- * Kort navn i mega-menuens venstre kolonne: menupunktet står allerede øverst, så "Fuldautomatiske espressomaskiner"
- * under Espressomaskiner vises som "Fuldautomatiske" (10. nov. 2026 – de lange navne løb ud over kolonnen).
- * Kun ord, der begynder med menupunktets ordstamme, fjernes ("Filterkaffemaskiner" bliver stående).
- */
-function playform_mm_short( string $label, string $parent ): string {
-	$stem = preg_replace( '/(er|e|r)$/u', '', mb_strtolower( trim( $parent ) ) );
-	if ( mb_strlen( $stem ) < 5 ) {
-		return $label;
-	}
-	$words = preg_split( '/\s+/u', trim( $label ) );
-	$keep  = array_values( array_filter( $words, static fn( $w ) => ! str_starts_with( mb_strtolower( $w ), $stem ) ) );
-	if ( ! $keep || count( $keep ) === count( $words ) ) {
-		return $label;
-	}
-	$out = implode( ' ', $keep );
-	return mb_strtoupper( mb_substr( $out, 0, 1 ) ) . mb_substr( $out, 1 );
 }

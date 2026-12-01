@@ -29,10 +29,9 @@ function playform_front_products( string $which ): array {
 			$base['orderby'] = 'rand';
 			$base['tax_query'] = [ [ 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => array_column( playform_menu_spec(), 0 ) ] ];
 		} else {
-			// "Populære": maskiner og kværne (størst kurv og kommission), blandet hver dag.
-			$base['tax_query']    = [ [ 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => [ 'espressomaskiner', 'kaffemaskiner', 'kaffekvaerne' ] ] ];
-			$base['meta_query'][] = [ 'key' => '_price', 'value' => 500, 'compare' => '>=', 'type' => 'NUMERIC' ];
-			$base['meta_query'][] = [ 'key' => '_price', 'value' => 20000, 'compare' => '<=', 'type' => 'NUMERIC' ]; // ikke kontormaskiner til 50.000+ kr. på forsiden
+			// "Populære": høretelefoner, TV, bærbare, konsoller og robotstøvsugere (god kurvstørrelse), blandet hver dag.
+			$base['tax_query']    = [ [ 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => [ 'hoeretelefoner', 'tv', 'baerbare', 'konsoller', 'robotstoevsugere', 'bluetooth-hoejttalere' ] ] ];
+			$base['meta_query'][] = [ 'key' => '_price', 'value' => 700, 'compare' => '>=', 'type' => 'NUMERIC' ];
 			$base['orderby']      = 'rand';
 		}
 		$ids = get_posts( $base );
@@ -47,11 +46,11 @@ function playform_front_products( string $which ): array {
  */
 function playform_front_categories(): array {
 	return [
-		'fuldautomatisk-espressomaskine' => [ 'Fuldautomatiske espressomaskiner', 3000 ],
-		'semiautomatisk-espressomaskine' => [ 'Semiautomatiske espressomaskiner', 2000 ],
-		'filterkaffemaskine'             => [ 'Filterkaffemaskiner', 500 ],
-		'elektrisk-kaffekvaern'          => [ 'Elektriske kaffekværne', 700 ],
-		'maelkeskummere'                 => [ 'Mælkeskummere', 300 ],
+		'hoeretelefoner'  => [ 'Høretelefoner', 700 ],
+		'tv'              => [ 'TV', 3000 ],
+		'baerbare'        => [ 'Bærbare computere', 3000 ],
+		'konsoller'       => [ 'Spillekonsoller', 1500 ],
+		'pladespillere'   => [ 'Pladespillere', 1000 ],
 	];
 }
 
@@ -81,14 +80,14 @@ function playform_front_category_products( string $slug, int $min ): array {
 }
 
 $hero = [
-	[ 'slug' => 'espressomaskiner', 'title' => 'Espressomaskiner', 'big' => true, 'subs' => [ [ 'Fuldautomatisk espressomaskine', [ 'sub' => 'fuldautomatisk-espressomaskine' ] ], [ 'Semiautomatisk espressomaskine', [ 'sub' => 'semiautomatisk-espressomaskine' ] ], [ 'Espressomaskine med kværn', [ 'sub' => 'espressomaskine-med-kvaern' ] ], [ 'Manuel espressomaskine', [ 'sub' => 'manuel-espressomaskine' ] ], [ 'Espressomaskine med mælkeskummer', [ 'sub' => 'espressomaskine-med-maelkeskummer' ] ] ] ],
-	[ 'slug' => 'kaffemaskiner', 'title' => 'Kaffemaskiner', 'subs' => [ [ 'Filterkaffemaskine', [ 'sub' => 'filterkaffemaskine' ] ], [ 'Med kværn', [ 'sub' => 'kaffemaskine-med-kvaern' ] ], [ 'Kapselmaskine', [ 'sub' => 'kapselmaskine' ] ] ] ],
-	[ 'slug' => 'kaffekvaerne', 'title' => 'Kaffekværne', 'subs' => [ [ 'Elektrisk', [ 'sub' => 'elektrisk-kaffekvaern' ] ], [ 'Manuel', [ 'sub' => 'manuel-kaffekvaern' ] ], [ 'Espressokværn', [ 'sub' => 'espressokvaern' ] ] ] ],
-	[ 'slug' => 'kaffebrygning', 'title' => 'Kaffebrygning', 'subs' => [ [ 'Pour over', [ 'sub' => 'pour-over' ] ], [ 'Stempelkande', [ 'sub' => 'stempelkande' ] ], [ 'Espressokande', [ 'sub' => 'espressokande' ] ] ] ],
+	[ 'slug' => 'lyd', 'title' => 'Lyd', 'big' => true, 'subs' => [ [ 'Høretelefoner', [ 'sub' => 'hoeretelefoner' ] ], [ 'Bluetooth-højttalere', [ 'sub' => 'bluetooth-hoejttalere' ] ], [ 'Pladespillere', [ 'sub' => 'pladespillere' ] ], [ 'Hifi-højttalere', [ 'sub' => 'hifi-hoejttalere' ] ] ] ],
+	[ 'slug' => 'tv-projektor', 'title' => 'TV & projektor', 'subs' => [ [ 'TV', [ 'sub' => 'tv' ] ], [ 'OLED TV', [ 'sub' => 'oled-tv' ] ], [ 'Projektorer', [ 'sub' => 'projektorer' ] ] ] ],
+	[ 'slug' => 'computer', 'title' => 'Computer', 'subs' => [ [ 'Bærbare', [ 'sub' => 'baerbare' ] ], [ 'Skærme', [ 'sub' => 'skaerme' ] ], [ 'Brugte computere', [ 'sub' => 'brugte-computere' ] ] ] ],
+	[ 'slug' => 'gaming', 'title' => 'Gaming', 'subs' => [ [ 'Spillekonsoller', [ 'sub' => 'konsoller' ] ], [ 'Controllere', [ 'sub' => 'controllere' ] ], [ 'Gamerstole', [ 'sub' => 'gamerstole' ] ] ] ],
 ];
-// Desktop: det store kort til venstre og tre kort til højre. Mobil: karrusel med 6 kategorier – maskiner og kværne først (størst kurv og kommission).
+// Desktop: det store kort til venstre og tre kort til højre. Mobil: karrusel med alle 8 hovedkategorier.
 $mob = array_values( array_filter(
-	[ 'espressomaskiner', 'kaffemaskiner', 'kaffekvaerne', 'kaffebrygning', 'maelkeskummere', 'baristaudstyr' ],
+	[ 'lyd', 'tv-projektor', 'computer', 'gaming', 'mobil-tablet', 'smart-home', 'foto-drone', 'netvaerk' ],
 	static function ( $c ) {
 		$t = get_term_by( 'slug', $c, 'product_cat' );
 		return $t && ( $t->count > 0 || get_term_children( $t->term_id, 'product_cat' ) );
@@ -112,7 +111,7 @@ $has_deals = count( $deals ) >= 4;
 ?>
 
 <section class="wrap hero-wrap">
-	<h1 class="screen-reader-text"><?php echo esc_html( playform_site( 'name' ) . ' – ' . playform_site( 'niche' ) . ' fra de butikker, vi samarbejder med' ); ?></h1>
+	<h1 class="screen-reader-text"><?php echo esc_html( playform_site( 'name' ) . ' – ' . playform_site( 'niche' ) . ' fra de butikker, vi samarbejder med, samlet ét sted' ); ?></h1>
 	<div class="hero">
 		<?php foreach ( $hero as $i => $h ) : ?>
 			<?php if ( $i === 1 ) : ?><div class="hero__side"><?php endif; ?>
@@ -135,10 +134,10 @@ $has_deals = count( $deals ) >= 4;
 	</div>
 
 	<div class="usp">
-		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'grid', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Fra bønne til kop</b><span>Maskiner, kværne og baristaudstyr</span></span></div>
-		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'refresh', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Opdateret hver dag</b><span>Friske priser og lagertal</span></span></div>
-		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'store', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Handl hos webshoppen</b><span>Vi sender dig videre til butikken</span></span></div>
-		<a class="usp__item" href="<?php echo esc_url( playform_tilbud_url() ); ?>"><span class="usp__icon"><?php echo playform_icon( 'tag', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Butikkernes tilbud</b><span>Se de nedsatte priser</span></span></a>
+		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'grid', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Udstyr til turen</b><span>Fra de butikker, vi samarbejder med</span></span></div>
+		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'refresh', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Opdateret hver dag</b><span>Priser og lager hentes løbende</span></span></div>
+		<div class="usp__item"><span class="usp__icon"><?php echo playform_icon( 'store', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Du køber hos butikken</b><span>Vi viser vejen til forhandleren</span></span></div>
+		<a class="usp__item" href="<?php echo esc_url( playform_tilbud_url() ); ?>"><span class="usp__icon"><?php echo playform_icon( 'tag', 22, 1.4 ); // phpcs:ignore ?></span><span><b>Butikkernes tilbud</b><span>Nedsat udstyr på én side</span></span></a>
 	</div>
 </section>
 
@@ -165,7 +164,7 @@ foreach ( playform_front_categories() as $cslug => [ $ctitle, $cmin ] ) {
 	<div class="news">
 		<div>
 			<h2>Få besked, når prisen falder</h2>
-			<p>Nye tilbud på <?php echo esc_html( playform_site( 'niche' ) ); ?>, købsguides og råd til en bedre kop kaffe – højst omkring én mail om ugen.</p>
+			<p>Tilbud på <?php echo esc_html( playform_site( 'niche' ) ); ?> og nye købsguides til næste tur, samlet i en mail cirka hver uge.</p>
 		</div>
 		<form class="news__form" method="post" action="#" data-newsletter data-endpoint="<?php echo esc_url( rest_url( 'playform/v1/newsletter' ) ); ?>">
 			<input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
@@ -174,7 +173,7 @@ foreach ( playform_front_categories() as $cslug => [ $ctitle, $cmin ] ) {
 				<input id="nl-email" type="email" name="email" placeholder="navn@eksempel.dk" required>
 				<button type="submit">Tilmeld</button>
 			</div>
-			<span class="news__note" role="status" aria-live="polite">Tjek din indbakke og bekræft tilmeldingen i den mail, vi sender. Du kan til enhver tid framelde dig. Læs mere i vores <a href="<?php echo esc_url( home_url( '/privatlivspolitik/' ) ); ?>">privatlivspolitik</a>.</span>
+			<span class="news__note" role="status" aria-live="polite">Bekræft din tilmelding via linket i den mail, du modtager. Det er altid muligt at melde sig fra igen. Mere i vores <a href="<?php echo esc_url( home_url( '/privatlivspolitik/' ) ); ?>">privatlivspolitik</a>.</span>
 		</form>
 	</div>
 </section>
@@ -237,6 +236,6 @@ if ( $posts ) {
 
 <?php
 $front   = get_post( (int) get_option( 'page_on_front' ) );
-$seo     = $front && trim( $front->post_content ) ? apply_filters( 'the_content', $front->post_content ) : '<h2>Kaffemaskiner, kværne og kaffeudstyr fra de butikker, vi samarbejder med</h2><p>' . esc_html( playform_site( 'name' ) ) . ' er bygget til dig, der gerne vil have bedre kaffe derhjemme – uanset om morgenkoppen kommer fra en filtermaskine, en espressomaskine eller en dripper på køkkenbordet. Vi henter produkter, priser og lagerstatus fra de kaffe- og køkkenbutikker, vi samarbejder med, hver dag. Du får et samlet overblik her og gennemfører købet hos butikken, når du har fundet det rigtige.</p><h3>Hvilken slags kaffe drikker du?</h3><p>Det er det bedste sted at starte. Drikker husstanden mest almindelig sort kaffe, er en filterkaffemaskine eller en pour over-opsætning svær at slå. Holder du af cappuccino og latte, giver en espressomaskine med damplanse eller en fuldautomatisk maskine dig mælkeskum på knapper. Og vil du selv styre hver detalje i din espresso, er en semiautomatisk maskine med portafilter det oplagte valg.</p><h3>Kværnen gør en større forskel, end mange tror</h3><p>Friskmalede bønner smager mere end formalet kaffe, der har stået åben. En kværn med jævn formaling er derfor en af de investeringer, der løfter koppen mest – både til filter og espresso. Supplér med en kaffevægt, en svanehalskedel eller en mælkekande, og du har det, der skal til for at lave kaffe, du glæder dig til.</p>';
+$seo     = $front && trim( $front->post_content ) ? apply_filters( 'the_content', $front->post_content ) : '<h2>Elektronik fra de butikker, vi samarbejder med – samlet ét sted</h2><p>' . esc_html( playform_site( 'name' ) ) . ' giver dig overblik over høretelefoner, højttalere, TV, computere, gaming, mobiler, smart home, kameraer og netværksudstyr fra de butikker, vi samarbejder med. Hver dag opdaterer vi priser og lagerstatus, så du kan se, hvad varen koster lige nu, og hvem der kan sende den. Når du har valgt, følger du linket til butikken og handler dér.</p><h3>Sammenlign, før du køber</h3><p>Mange elektronikprodukter sælges af flere butikker under samme EAN-nummer. Så viser vi prisen hos hver af dem på produktsiden, og prisgrafen fortæller, om prisen er på vej op eller ned. Butikkernes egne tilbud er højst 14 dage gamle, når de står hos os.</p><h3>Købsguides efter budget</h3><p>Tech-modeller skifter hurtigt. Derfor skriver vi vores købsguides ud fra, hvad du skal bruge produktet til, og hvad du vil give – fx høretelefoner til pendling eller en bærbar til studiet – og opdaterer valgene, når nye modeller kommer på lager.</p>';
 get_template_part( 'template-parts/seo-text', null, [ 'html' => $seo, 'right' => true ] );
 get_footer();

@@ -33,10 +33,10 @@ $posts = get_posts( [ 'post_type' => 'post', 'author' => $a['id'], 'posts_per_pa
 <section class="wrap section author-method">
 	<div class="section__head"><h2>Sådan arbejder vi</h2><span class="section__line"></span></div>
 	<div class="author-method__grid">
-		<div><b>Data direkte fra butikkerne</b><p>Pris, lager og specifikationer kommer fra butikkernes egne produktdata og hentes hver dag.</p></div>
-		<div><b>Ingen opdigtede fakta</b><p>Vi skriver guiderne ud fra producenternes egne oplysninger og generelle købsråd. Mangler en oplysning i dataene, lader vi den være. <a href="<?php echo esc_url( playform_method_url() ); ?>">Sådan vælger vi produkter</a>.</p></div>
-		<div><b>Ærlige tilbud</b><p>Tilbud er butikkernes egne og vises i højst 14 dage. Du kan altid se, hvor en førpris kommer fra.</p></div>
-		<div><b>Annoncer</b><p>Der er affiliate-links på siden, og vi får provision ved køb. <a href="<?php echo esc_url( home_url( '/saadan-tjener-vi-penge/' ) ); ?>">Sådan tjener vi penge</a>.</p></div>
+		<div><b>Tal direkte fra butikkerne</b><p>Vi henter priser, lager og specifikationer direkte fra de danske butikkers produktdata – dagligt.</p></div>
+		<div><b>Ingen opdigtede fakta</b><p>Guiderne tager udgangspunkt i producenternes oplysninger og generel købsrådgivning. Har vi ikke en oplysning i dataene, påstår vi den ikke. <a href="<?php echo esc_url( playform_method_url() ); ?>">Sådan vælger vi produkter</a>.</p></div>
+		<div><b>Ærlige tilbud</b><p>Et tilbud skal være butikkens eget og højst 14 dage gammelt, og det fremgår altid, hvor førprisen stammer fra.</p></div>
+		<div><b>Annoncer</b><p>Siden indeholder affiliate-links – køber du via dem, får vi provision. <a href="<?php echo esc_url( home_url( '/saadan-tjener-vi-penge/' ) ); ?>">Sådan tjener vi penge</a>.</p></div>
 	</div>
 </section>
 

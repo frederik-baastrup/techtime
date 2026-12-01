@@ -29,7 +29,7 @@ function playform_ensure_how_page(): void {
 				'post_status'  => 'publish',
 				'post_name'    => PLAYFORM_HOW_SLUG,
 				'post_title'   => playform_how_title(),
-				'post_excerpt' => 'Om produktfeeds, provision og reglerne for at vise mærkevarer.',
+				'post_excerpt' => 'Sådan kommer udstyret på siden, sådan tjener vi penge, og derfor er det lovligt.',
 				'post_content' => '',
 			]
 		);
@@ -40,7 +40,7 @@ function playform_ensure_how_page(): void {
 		}
 		// Uddraget (bruges som metabeskrivelse) skiftes kun, hvis det stadig er den gamle fælles tekst.
 		if ( $page->post_excerpt === 'Hvor produkterne kommer fra, hvordan vi tjener penge, og hvorfor vi må vise dem.' ) {
-			$upd['post_excerpt'] = 'Om produktfeeds, provision og reglerne for at vise mærkevarer.';
+			$upd['post_excerpt'] = 'Sådan kommer udstyret på siden, sådan tjener vi penge, og derfor er det lovligt.';
 		}
 		if ( $upd ) {
 			wp_update_post( [ 'ID' => $page->ID ] + $upd );
@@ -59,41 +59,41 @@ function playform_how_html(): string {
 	$co     = esc_html( playform_site( 'company' ) . ', CVR ' . playform_site( 'cvr' ) );
 
 	return <<<HTML
-<p class="lead">Hos $name kan du sammenligne $niche, men du kan ikke købe noget direkte hos os. Vi er ingen butik: Vi har intet lager, sælger ikke selv og importerer ingen varer. Hvert produkt på siden kommer fra en af de $shopsl, vi samarbejder med, og når du trykker på "Gå til butik", er det butikken, du handler med.</p>
-
-<h2 id="feeds">Hvor kommer kaffemaskinerne og udstyret fra?</h2>
-<p>Alle data kommer fra butikkerne selv. Hver butik laver et produktfeed – en fil med navn, pris, lagerstatus, billeder og beskrivelse af de varer, den vil markedsføre – og deler det via Partner-ads, som er et dansk affiliate-netværk. Hele idéen med feedet er, at sider som $name må vise produkterne.</p>
-<ul>
-<li>Kun butikker med et affiliate-program og et produktfeed, som har sagt ja til $name som partner, er med.</li>
-<li>Vi viser alene de varer, butikken har lagt i feedet, med den pris og lagerstatus, der står i feedet.</li>
-<li>Hver dag henter vi nye data. En ny pris eller en vare, der er fjernet fra feedet, bliver derfor opdateret her ved næste kørsel.</li>
-<li>Produktbilleder og -data er butikkens egne. Vi lægger billederne på vores egen server, så siden indlæses hurtigt, og så andre ikke får oplysninger om dine besøg.</li>
-</ul>
+<p class="lead">$name sammenligner $niche fra $shopsl – men vi er ikke selv en butik. Der er intet lager, ingen kasse og ingen import bag siden. Det, du ser, er tilbud fra butikkerne, og når du klikker på "Gå til butik", indgår du handlen direkte med den butik, der sælger varen.</p>
 
 <h2 id="penge">Sådan tjener vi penge</h2>
-<p>Du bruger $name gratis. Vi lever af provision: Når du går videre til en butik og køber noget, betaler butikken os en andel af salget – uden at prisen stiger for dig. Links til butikkerne er derfor annoncer, og det fremgår tydeligt af siden, at den indeholder reklamelinks. Mere om det på <a href="$money">Sådan tjener vi penge</a>.</p>
-<p>På tilbudssiderne finder du kun tilbud, som butikkerne selv har sat op, og de vises i højst 14 dage. Hvis vi har registreret butikkens pris i de 30 dage før tilbuddet, er førprisen den laveste pris i den periode. Hvis ikke, viser vi butikkens egen førpris, og så står der tydeligt, at det er butikkens.</p>
+<p>Det koster ikke noget at bruge $name. Køber du noget i en butik, efter at du har klikket videre herfra, får vi en provision af butikken. Den betaler du ikke for: Prisen er den samme for dig. Alle links til butikkerne er derfor annoncer, og vi gør tydeligt opmærksom på, at siden indeholder reklamelinks – læs mere under <a href="$money">Sådan tjener vi penge</a>.</p>
+<p>Tilbud er hos os altid butikkernes egne, og de vises i højst 14 dage. Kender vi butikkens pris for de 30 dage før tilbuddet startede, er førprisen den laveste pris i den periode. Ellers står butikkens egen førpris der, tydeligt mærket som butikkens.</p>
 
-<h2 id="lovgivning">Hvad siger reglerne?</h2>
-<p>Et spørgsmål, vi møder en gang imellem, er, om en importør eller distributør kan stoppe et mærke i at blive vist eller solgt i Danmark. Svaret i korte træk: Er originale varer først solgt lovligt i EU, har mærkeejeren ikke kontrol over, hvem der videresælger dem. Reglerne bag ser sådan ud:</p>
-<h3>Videresalg af originale varer (konsumption)</h3>
-<p>Er en vare sat i omsætning i EU/EØS af varemærkeindehaveren eller med dennes samtykke, er varemærkeretten til netop den vare konsumeret. Mærkeejeren kan altså ikke bruge varemærket til at stoppe videresalg eller markedsføring af varen under mærkets navn. Det fremgår af § 10 a i varemærkeloven og artikel 15 i EU's varemærkedirektiv. Kun hvis der er en rimelig grund, gælder det ikke – det kan være, at varen er ændret eller forringet.</p>
-<h3>Fri bevægelighed i EU</h3>
-<p>Som hovedregel må en vare, der er lovligt solgt i ét EU-land, også sælges i de andre EU-lande (artikel 34 i Traktaten om Den Europæiske Unions Funktionsmåde). En eksklusiv distributionsaftale for Danmark forpligter kun de parter, der har indgået den, og den giver ikke distributøren nogen ret til at stoppe andres salg af varer, der er indkøbt lovligt i et andet EU-land.</p>
-<h3>Salg og annoncering online</h3>
-<p>Med EU's konkurrenceregler for leverandøraftaler (gruppefritagelsesforordningen for vertikale aftaler, forordning 2022/720) kan en leverandør som udgangspunkt ikke forbyde forhandlerne at sælge online eller lukke dem helt ude fra en hel annoncekanal som fx prissammenligningstjenester. Krav til, hvordan varen præsenteres, må leverandøren gerne stille – men de hører hjemme i forholdet mellem leverandøren og butikken.</p>
-<h3>Mærkenavne og billeder</h3>
-<p>Et mærkenavn må bruges til at vise, hvilken vare der sælges, forudsat at det sker i tråd med god markedsføringsskik og ikke antyder en forbindelse til mærkeejeren, som ikke er der (artikel 14 i EU's varemærkedirektiv). Billederne og teksterne har vi fra butikkens feed, som butikken stiller til rådighed præcis til det formål.</p>
-<h3>Markedsføring og priser</h3>
-<p>Reklame skal kunne genkendes som reklame efter markedsføringsloven, og efter prismærkningsreglerne skal førprisen ved et tilbud være den laveste pris fra de 30 dage før. Begge dele følger vi.</p>
-<p class="note">Ovenstående er en generel orientering og kan ikke erstatte juridisk rådgivning.</p>
+<h2 id="feeds">Hvor kommer udstyret fra?</h2>
+<p>Det er butikkerne, der leverer produkterne. De laver et produktfeed – en fil med navn, pris, lagerstatus, billeder og beskrivelse af de varer, de vil markedsføre – og sender det ud gennem det danske affiliate-netværk Partner-ads. Feedet findes, for at sider som $name kan vise varerne.</p>
+<ul>
+<li>Butikken skal have et affiliate-program med produktfeed og have godkendt $name som partner, før dens varer kommer med.</li>
+<li>Der vises kun produkter, som butikken har lagt i feedet, og altid med feedets pris og lagerstatus.</li>
+<li>Vi opdaterer hver dag. Retter butikken en pris eller tager den en vare ud af feedet, ses ændringen her efter næste opdatering.</li>
+<li>Billeder og data er fra butikkens feed. Billederne ligger på vores egen server – det giver hurtigere sider, og dine besøg bliver ikke delt med andre.</li>
+</ul>
 
 <h2 id="leverandoerer">Til leverandører, distributører og mærkeejere</h2>
-<p>$name køber og sælger ikke varer. Hvert produkt her er et tilbud fra en navngiven dansk butik, der selv har besluttet at markedsføre varen gennem sit feed. Har du spørgsmål til, om en bestemt butik må forhandle et produkt, skal det derfor afklares mellem leverandøren og butikken. Så snart butikken fjerner varen fra feedet, forsvinder den fra $name ved den efterfølgende opdatering.</p>
-<p>Vi præsenterer os aldrig som forhandler, officiel partner eller autoriseret af et mærke. Mærkenavne står der kun for at vise, hvilken vare det er.</p>
+<p>Vi køber ikke ind og sælger ikke videre. Et produkt på $name er altid et tilbud fra en navngiven dansk butik, som selv har valgt at markedsføre det via sit feed. Hvorvidt en bestemt butik må forhandle en bestemt vare, er derfor noget, leverandøren og butikken må afklare indbyrdes. Forsvinder varen fra butikkens feed, forsvinder den også herfra ved næste opdatering.</p>
+<p>Vi omtaler aldrig os selv som forhandler, officiel partner eller autoriseret af et mærke. Et mærkes navn nævnes kun for at gøre det klart, hvilken vare der er tale om.</p>
 
-<h2 id="kontakt">Bør et produkt ikke vises her?</h2>
-<p>Skriv til $mail, hvis du som butik, leverandør eller rettighedshaver mener, at et produkt, et billede eller en tekst ikke bør stå på $name. Send et link til produktet og en kort begrundelse med. Vi svarer hurtigt, og er der grund til det, fjerner vi indholdet. Vil din butik gerne have sine produkter med på siden, er du også velkommen til at kontakte os.</p>
+<h2 id="lovgivning">Hvad siger lovgivningen?</h2>
+<p>Vi bliver nogle gange spurgt, om en importør eller distributør kan forhindre, at et mærke bliver vist eller solgt herhjemme. I korte træk: Mærkeejeren kan ikke styre videresalget af originale varer, når de først er solgt lovligt i EU. Her er reglerne, det bygger på:</p>
+<h3>Videresalg af originale varer (konsumption)</h3>
+<p>Når varemærkeindehaveren – eller en anden med dennes samtykke – har bragt en vare i omsætning i EU/EØS, er varemærkeretten til den konkrete vare opbrugt. Mærkeejeren kan dermed ikke bruge varemærket til at stoppe, at varen videresælges eller markedsføres med mærkets navn. Grundlaget er varemærkelovens § 10 a og artikel 15 i EU's varemærkedirektiv. Undtaget er tilfælde med en rimelig grund, eksempelvis hvis varen er ændret eller forringet.</p>
+<h3>Fri bevægelighed i EU</h3>
+<p>En vare, der er solgt lovligt i et EU-land, må som hovedregel også sælges i de andre medlemslande (artikel 34 i Traktaten om Den Europæiske Unions Funktionsmåde). Har en distributør eneret til Danmark i en aftale, binder aftalen kun dem, der har skrevet under. Distributøren kan ikke med den forhindre andre i at sælge varer, som er købt lovligt andetsteds i EU.</p>
+<h3>Salg og annoncering online</h3>
+<p>EU's konkurrenceregler for leverandøraftaler (gruppefritagelsesforordningen for vertikale aftaler, forordning 2022/720) indebærer, at en leverandør som udgangspunkt hverken må forbyde forhandlerne at sælge på nettet eller helt udelukke dem fra en hel annoncekanal, for eksempel prissammenligningstjenester. Kvalitetskrav til præsentationen af varen kan leverandøren godt stille, men det er en sag mellem leverandøren og butikken.</p>
+<h3>Mærkenavne og billeder</h3>
+<p>Du må gerne bruge et mærkenavn til at angive, hvilken vare der sælges, hvis brugen sker efter god markedsføringsskik og ikke får det til at se ud, som om der er en forbindelse til mærkeejeren, der ikke findes (artikel 14 i EU's varemærkedirektiv). Tekster og billeder hentes fra butikkens eget feed, som butikken stiller til rådighed netop til den slags brug.</p>
+<h3>Markedsføring og priser</h3>
+<p>Markedsføringsloven kræver, at reklame kan genkendes som reklame, og prismærkningsreglerne kræver, at førprisen ved et tilbud er den laveste pris i de 30 dage forud. Det overholder vi.</p>
+<p class="note">Gennemgangen er vejledende og ikke juridisk rådgivning.</p>
+
+<h2 id="kontakt">Skal et produkt fjernes fra siden?</h2>
+<p>Mener du – som butik, leverandør eller rettighedshaver – at et produkt, et billede eller en tekst skal væk fra $name, så send en mail til $mail. Vedlæg et link til produktet, og skriv kort hvorfor. Du får hurtigt svar, og vi fjerner indholdet, hvis der er grund til det. Driver du en butik og vil gerne være med, så skriv også.</p>
 <p>$name drives af $co.</p>
 HTML;
 }

@@ -46,14 +46,14 @@ if ( $campaign ) {
 } elseif ( $offers ) {
 	$title = $is_cat ? 'Tilbud på ' . mb_strtolower( $label ) : 'Tilbud';
 	$intro = sprintf(
-		'Lige nu har butikkerne selv sat %s ned i pris – og dem har vi samlet her. Vi tager kun tilbud med, som er højst %d dage gamle, og prisen er butikkens egen: Den endelige pris ser du altid hos butikken.',
+		'Her finder du %s, som butikkerne selv har nedsat lige nu. Et tilbud ryger ud igen, når det er mere end %d dage gammelt, og prisen er altid butikkens egen – så tjek den endelige pris hos butikken, før du handler.',
 		$is_cat ? mb_strtolower( $label ) : playform_site( 'niche' ),
 		class_exists( '\Playform\Feeds\Sales' ) ? \Playform\Feeds\Sales::DAYS : 14
 	);
 } elseif ( $is_cat ) {
 	$title = $term->name;
 	$intro = $term->description ?: sprintf(
-		'Her har vi samlet %s fra de butikker, vi samarbejder med, så du slipper for at lede. Priser og lager opdateres hver dag – og du køber hos butikken selv.',
+		'Se %s fra de butikker, vi samarbejder med, på ét sted. Lager og priser bliver hentet hver dag, og du handler hos butikken selv.',
 		mb_strtolower( $label )
 	);
 } elseif ( $search !== '' ) {
@@ -204,7 +204,7 @@ if ( $campaign || $offer_hero ) :
 		</aside>
 
 		<div class="results">
-			<p class="adline"><b>Annonce</b><span>Siden indeholder reklamelinks. Klikker du videre og køber hos en butik, tjener vi en provision. <a href="<?php echo esc_url( home_url( '/saadan-tjener-vi-penge/' ) ); ?>">Sådan tjener vi penge</a></span></p>
+			<p class="adline"><b>Annonce</b><span>Siden indeholder reklamelinks. Vi modtager provision, når du køber hos en butik gennem dem. <a href="<?php echo esc_url( home_url( '/saadan-tjener-vi-penge/' ) ); ?>">Sådan tjener vi penge</a></span></p>
 
 			<?php
 			// Prisklasser som runde knapper lige over produkterne – fx "største rabat" mellem 5.000 og 10.000 kr
@@ -292,19 +292,19 @@ if ( $campaign || $offer_hero ) :
 				<div class="empty">
 					<?php if ( $offers && ! $state['tags'] ) : ?>
 						<b>Ingen tilbud<?php echo $is_cat ? ' på ' . esc_html( mb_strtolower( $label ) ) : ''; ?> lige nu</b>
-						<span>Vi tager kun tilbud med, som butikkerne selv har sat op, og som højst er <?php echo (int) ( class_exists( '\Playform\Feeds\Sales' ) ? \Playform\Feeds\Sales::DAYS : 14 ); ?> dage gamle. Kom tilbage lidt senere – priserne hentes hver dag.</span>
+						<span>Kun tilbud, som butikken selv har markeret, og som er højst <?php echo (int) ( class_exists( '\Playform\Feeds\Sales' ) ? \Playform\Feeds\Sales::DAYS : 14 ); ?> dage gamle, kommer med her. Kig ind igen – vi opdaterer priserne hver dag.</span>
 						<?php if ( $is_cat ) : ?><a class="btn" href="<?php echo esc_url( get_term_link( $term ) ); ?>">Se alle <?php echo esc_html( mb_strtolower( $label ) ); ?></a><?php endif; ?>
 					<?php elseif ( in_array( 'tilbud', playform_active_filters()['egenskab'] ?? [], true ) ) : ?>
 						<b>Ingen tilbud matcher dine filtre</b>
-						<span>Vi tager kun tilbud med, som butikkerne selv har sat op inden for 14 dage. Prøv at slå et filter fra.</span>
+						<span>Her er kun de tilbud, som butikken selv har markeret inden for 14 dage. Fjern et filter, og prøv igen.</span>
 						<a class="btn" href="<?php echo esc_url( playform_reset_url() ); ?>">Nulstil filtre</a>
 					<?php elseif ( playform_active_filters() ) : ?>
 						<b>Ingen produkter matcher dine filtre</b>
-						<span>Fjern et filter eller to, og prøv igen.</span>
+						<span>Slå et par filtre fra, og prøv igen.</span>
 						<a class="btn" href="<?php echo esc_url( playform_reset_url() ); ?>">Nulstil filtre</a>
 					<?php else : ?>
 						<b>Ingen produkter i kategorien lige nu</b>
-						<span>I øjeblikket har butikkerne ikke noget på lager her. Udvalget hentes på ny hver dag – kom forbi igen.</span>
+						<span>Butikkerne har i øjeblikket intet på lager i kategorien. Udvalget bliver opdateret hver dag, så kig ind igen.</span>
 						<a class="btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">Til forsiden</a>
 					<?php endif; ?>
 				</div>

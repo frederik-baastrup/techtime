@@ -256,6 +256,7 @@ function playform_run_upgrades(): void {
 	playform_seed_articles();
 	playform_fix_author_name();
 	playform_seed_best();
+	playform_legacy_cleanup();
 	// Er sorteringsreglerne (Config.php) ændret, sorteres alle tilbud igen i baggrunden.
 	if ( class_exists( '\\Playform\\Feeds\\Importer' ) && method_exists( '\\Playform\\Feeds\\Importer', 'reclassify' ) ) {
 		$hash = (string) md5_file( WP_PLUGIN_DIR . '/playform-feeds/src/Config.php' );
@@ -278,7 +279,7 @@ function playform_run_upgrades(): void {
 	if ( class_exists( '\Playform\Feeds\Sales' ) ) {
 		\Playform\Feeds\Sales::refresh_all( current_time( 'Y-m-d' ) ); // kontrollerede førpriser
 	}
-	foreach ( [ 'playform_front_popular', 'playform_front_deals', 'playform_front_new', 'playform_price_ranges', 'playform_front_cat_fuldautomatisk-espressomaskine', 'playform_front_cat_semiautomatisk-espressomaskine', 'playform_front_cat_filterkaffemaskine', 'playform_front_cat_elektrisk-kaffekvaern', 'playform_front_cat_maelkeskummere' ] as $t ) {
+	foreach ( [ 'playform_front_popular', 'playform_front_deals', 'playform_front_new', 'playform_price_ranges', 'playform_front_cat_hoeretelefoner', 'playform_front_cat_tv', 'playform_front_cat_baerbare', 'playform_front_cat_konsoller', 'playform_front_cat_pladespillere' ] as $t ) {
 		delete_transient( $t );
 	}
 	// Indlæg (guides) ligger direkte under roden: /bedste-gasgrill/ (samme adresser som det gamle site).
@@ -449,12 +450,12 @@ function playform_guide_topics(): void {
 		}
 	}
 	$texts = [
-		'Købsguides' => 'Vi sætter kaffemaskiner, espressomaskiner, kværne og bryggeudstyr op mod hinanden, fremhæver de modeller, vi mener er værd at kigge nærmere på, og forklarer, hvad du skal overveje, før du køber.',
-		'Viden'      => 'Råd og svar om kaffe: bønner, formaling, bryggemetoder og pasning af din maskine.',
+		'Købsguides' => 'Skal du købe høretelefoner, TV, en bærbar eller noget helt fjerde? Her får du vores bud på gode modeller i hver prisklasse, og hvad du skal tjekke, før du køber.',
+		'Viden'      => 'Gode råd om lyd, billede, computer, gaming og smart home – forklaret uden fagsprog.',
 	];
 	foreach ( $texts as $name => $desc ) {
 		$t = get_term_by( 'name', $name, 'category' );
-		if ( $t && ( trim( $t->description ) === '' || ( 'Købsguides' === $name && str_starts_with( trim( $t->description ), 'Vores bud på de bedste modeller, og hvad du skal kigge efter, før du køber' ) ) ) ) { // den gamle fælles formulering skiftes også
+		if ( $t && ( trim( $t->description ) === '' || ( 'Købsguides' === $name && trim( $t->description ) === 'Vores bud på de bedste modeller, og hvad du skal kigge efter, før du køber telt, sovepose, rygsæk og andet outdoorudstyr.' ) ) ) { // den gamle fælles formulering skiftes også
 			wp_update_term( $t->term_id, 'category', [ 'description' => $desc ] );
 		}
 	}
@@ -521,9 +522,9 @@ function playform_default_text( string $which ): string {
 	$name  = playform_site( 'name' );
 	$niche = playform_site( 'niche' );
 	if ( $which === 'butikker' ) {
-		return '<p>' . "På $name kan du sammenligne $niche fra de butikker, vi samarbejder med. Pris og lager opdaterer vi fra butikkerne hver morgen og hver aften. Vælger du \"Gå til butik\", fortsætter du hos butikken, og det er dér, du lægger i kurven og betaler." . "</p><h2>Butikker på $name</h2>";
+		return '<p>' . "På $name kan du se $niche fra mange danske webshops på ét sted. Butikkernes produkter, priser og lagerstatus opdateres hver dag direkte fra deres feeds. Vælger du \"Gå til butik\", kommer du over til forhandleren og køber dér, ligesom du plejer." . "</p><h2>Butikker på $name</h2>";
 	}
-	return '<p>' . "Det er gratis at bruge $name. Køber du noget efter at have klikket videre til en butik, sender butikken os en mindre provision – prisen er den samme for dig. Sortér selv efter pris, tilbud eller nyeste." . '</p><p>' . "Tilbud på siden er altid butikkernes egne, og de vises højst i 14 dage. Har vi fulgt prisen i de 30 dage før tilbuddet, bruger vi den laveste pris i perioden som førpris. Ellers står butikkens egen førpris, og den er mærket som butikkens. Tjek den endelige pris hos butikken, inden du bestiller." . '</p>';
+	return '<p>' . "Det koster ingenting at bruge $name. Handler du i en butik via vores links, får vi en lille provision fra butikken, og prisen er den samme for dig. Produkterne kan altid sorteres efter pris, tilbud eller nyeste." . '</p><p>' . "Tilbud betyder hos os butikkernes egne tilbud, og de vises i højst 14 dage. Hvis vi har fulgt butikkens pris i de 30 dage, før tilbuddet startede, er førprisen den laveste pris i den periode. Hvis ikke, ser du butikkens egen førpris med en tydelig markering af, at den er butikkens. Tjek den endelige pris i butikken, inden du køber." . '</p>';
 }
 
 /**
@@ -537,9 +538,9 @@ function playform_vary_default_texts(): void {
 	if ( '' === $niche ) {
 		return;
 	}
-	playform_update_text( 'vores-butikker', "$name samler $niche fra de butikker, vi samarbejder med, ét sted. Vi henter produkter, priser og lagerstatus direkte fra butikkerne hver dag. Når du klikker på \"Gå til butik\", sendes du videre til butikken, hvor du handler som normalt.", "$name giver dig overblik over $niche fra de butikker, vi samarbejder med. Produkter, priser og lagerstatus henter vi hos butikkerne hver morgen. Trykker du på \"Gå til butik\", lander du hos butikken og handler der som vanligt." );
-	playform_update_text( 'saadan-tjener-vi-penge', "$name er gratis at bruge. Når du klikker videre til en butik og handler, får vi en lille provision fra butikken. Det koster ikke dig noget ekstra. Du kan altid sortere efter pris, tilbud eller nyeste.", "Du betaler ikke noget for at bruge $name. Vi får en lille provision fra butikken, når du klikker videre og køber noget – uden at det gør varen dyrere for dig. Du vælger selv, om produkterne skal sorteres efter pris, tilbud eller nyeste." );
-	playform_update_text( 'saadan-tjener-vi-penge', "Som tilbud viser vi kun butikkernes egne tilbud, og kun i højst 14 dage. Har vi selv fulgt prisen hos butikken i de 30 dage før tilbuddet, viser vi den laveste pris i perioden som førpris. Ellers viser vi butikkens egen førpris, tydeligt mærket som butikkens. Tjek altid den endelige pris hos butikken.", "Vi viser udelukkende butikkernes egne tilbud, og højst i 14 dage. Kender vi butikkens pris fra de 30 dage før tilbuddet, er førprisen den laveste pris i den periode. Ellers vises butikkens egen førpris, tydeligt markeret som butikkens. Se altid den endelige pris hos butikken, før du bestiller." );
+	playform_update_text( 'vores-butikker', "$name samler $niche fra de butikker, vi samarbejder med, ét sted. Vi henter produkter, priser og lagerstatus direkte fra butikkerne hver dag. Når du klikker på \"Gå til butik\", sendes du videre til butikken, hvor du handler som normalt.", "På $name kan du se $niche fra mange danske webshops på ét sted. Butikkernes produkter, priser og lagerstatus opdateres hver dag direkte fra deres feeds. Vælger du \"Gå til butik\", kommer du over til forhandleren og køber dér, ligesom du plejer." );
+	playform_update_text( 'saadan-tjener-vi-penge', "$name er gratis at bruge. Når du klikker videre til en butik og handler, får vi en lille provision fra butikken. Det koster ikke dig noget ekstra. Du kan altid sortere efter pris, tilbud eller nyeste.", "Det koster ingenting at bruge $name. Handler du i en butik via vores links, får vi en lille provision fra butikken, og prisen er den samme for dig. Produkterne kan altid sorteres efter pris, tilbud eller nyeste." );
+	playform_update_text( 'saadan-tjener-vi-penge', "Som tilbud viser vi kun butikkernes egne tilbud, og kun i højst 14 dage. Har vi selv fulgt prisen hos butikken i de 30 dage før tilbuddet, viser vi den laveste pris i perioden som førpris. Ellers viser vi butikkens egen førpris, tydeligt mærket som butikkens. Tjek altid den endelige pris hos butikken.", "Tilbud betyder hos os butikkernes egne tilbud, og de vises i højst 14 dage. Hvis vi har fulgt butikkens pris i de 30 dage, før tilbuddet startede, er førprisen den laveste pris i den periode. Hvis ikke, ser du butikkens egen førpris med en tydelig markering af, at den er butikkens. Tjek den endelige pris i butikken, inden du køber." );
 }
 
 /**
@@ -565,31 +566,6 @@ function playform_seed_category_texts(): void {
 			}
 		}
 		update_option( 'playform_cat_texts_fix', 1, false );
-	}
-	// Én gang (21. nov. 2026): importen kører nu én gang i døgnet – gemte tekster må ikke love "to gange i døgnet".
-	if ( (int) get_option( 'playform_cat_texts_fix' ) < 2 ) {
-		$daily = static function ( $v ) use ( &$daily ) {
-			if ( is_array( $v ) ) {
-				return array_map( $daily, $v );
-			}
-			return is_string( $v ) ? (string) preg_replace(
-				[ '/Opdateret 2× dagligt/u', '/2× dagligt/u', '/To gange i døgnet henter vi/u', '/to gange (i døgnet|om dagen)/u', '/((?:[Pp]ris|lager|produktdata)[^.\n]{0,80}?)to gange dagligt/u', '/Morgen og aften opdaterer vi/u', '/hos butikkerne morgen og aften/u' ],
-				[ 'Opdateret hver dag', 'dagligt', 'Hver dag henter vi', 'hver dag', '$1dagligt', 'Hver morgen opdaterer vi', 'hos butikkerne hver morgen' ],
-				$v
-			) : $v;
-		};
-		foreach ( get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false ] ) as $tm ) {
-			if ( $tm->description !== $daily( $tm->description ) ) {
-				wp_update_term( $tm->term_id, 'product_cat', [ 'description' => $daily( $tm->description ) ] );
-			}
-			foreach ( [ 'pf_seo_text', 'pf_faq' ] as $mk ) {
-				$v = get_term_meta( $tm->term_id, $mk, true );
-				if ( $v && $v !== $daily( $v ) ) {
-					update_term_meta( $tm->term_id, $mk, $daily( $v ) );
-				}
-			}
-		}
-		update_option( 'playform_cat_texts_fix', 2, false );
 	}
 	foreach ( $texts as $slug => $t ) {
 		$term = get_term_by( 'slug', $slug, 'product_cat' );
@@ -839,6 +815,7 @@ add_action(
  */
 function playform_renamed_categories(): array {
 	return [
+		'drikkevarekoeleskab' => [ 'vinkoeleskab', 'Vinkøleskab', 'Køleskabe til drikkevarer, vinkøleskabe og ølkølere. Se modeller fra de butikker, vi samarbejder med, samlet ét sted.' ],
 	];
 }
 
@@ -857,7 +834,7 @@ function playform_rename_categories(): void {
 	}
 }
 
-// Gamle kategoriadresser (fx /gammel-forælder/gammel-slug/) → 301 til den nye adresse.
+// Gamle kategoriadresser (fx /kaffe-drikke/drikkevarekoeleskab/) → 301 til den nye adresse.
 add_action( 'template_redirect', function (): void {
 	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
 	if ( '' === $path ) {
@@ -910,20 +887,110 @@ function playform_fix_default_site_name(): void {
 }
 
 /* -------------------------------------------------------------------------
- * Artikler fra det gamle koffee.dk (content/legacy-posts.php)
+ * Artikler fra det gamle outdoorland.dk (content/legacy-posts.php)
  * ---------------------------------------------------------------------- */
 
+const PLAYFORM_LEGACY_SOURCE = 'https://techtime.dk';
+
 /**
- * Opretter artiklerne fra det gamle koffee.dk 1:1 ud fra content/legacy-posts.php: samme adresse (slug), titel,
- * tekst (med alle links), uddrag, dato og udvalgt billede. Det gamle site er offline, så alt ligger i repoet –
- * billederne i assets/img/legacy/. Hver artikel oprettes én gang (findes adressen allerede, røres den ikke),
- * højst $limit pr. kørsel; resten tages af en planlagt kørsel et par minutter senere. Status i option playform_legacy_posts.
+ * Det gamle outdoorland.dk kan ikke længere vise sine sider (WordPress-fejl, 5. nov. 2026), så artiklerne hentes fra
+ * Internet Archive (web.archive.org): den nyeste gemte udgave af hver adresse, i den originale HTML ("id_").
+ * Titel, tekst med alle links, dato og billede flyttes 1:1 til samme adresse. Artikler i kategorien "Sponsoreret"
+ * fra før 2023 springes over (ejerens valg 5. nov. 2026). En kopi af den hentede HTML gemmes i uploads/playform/legacy-posts/.
  */
-function playform_import_legacy_posts( int $limit = 4 ): void {
+/**
+ * Henter et billede fra det gamle site til en midlertidig fil: først direkte (det gamle site leverer stadig sine
+ * filer, selv om WordPress fejler), ellers Internet Archives kopi.
+ */
+function playform_legacy_download( string $url ) {
+	$tmp = download_url( $url, 45 );
+	if ( is_wp_error( $tmp ) && preg_match( '#^https?://(?:www\.)?outdoorland\.dk/#i', $url ) ) {
+		$tmp = download_url( 'https://web.archive.org/web/2026im_/' . $url, 45 );
+	}
+	return $tmp;
+}
+
+function playform_legacy_fetch( string $url ): string {
+	$res = wp_remote_get( 'https://web.archive.org/web/2026id_/' . $url, [ 'timeout' => 45, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; OutdoorlandImport/1.0)' ] );
+	return is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
+}
+
+/** @return array{title:string,date:string,html:string,excerpt:string,image:string,cats:array} */
+function playform_legacy_parse( string $raw ): array {
+	$out = [ 'title' => '', 'date' => '', 'html' => '', 'excerpt' => '', 'image' => '', 'cats' => [] ];
+	if ( $raw === '' ) {
+		return $out;
+	}
+	$doc = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$doc->loadHTML( '<?xml encoding="UTF-8">' . $raw, LIBXML_NOERROR | LIBXML_NOWARNING );
+	libxml_clear_errors();
+	$xp   = new DOMXPath( $doc );
+	$meta = static function ( string $prop ) use ( $xp ): string {
+		$n = $xp->query( "//meta[@property='$prop' or @name='$prop']/@content" );
+		return $n && $n->length ? trim( (string) $n->item( 0 )->nodeValue ) : '';
+	};
+	$h1           = $xp->query( '//h1' );
+	$out['title'] = $h1 && $h1->length ? trim( $h1->item( 0 )->textContent ) : preg_replace( '/\s*[-–|]\s*Outdoorland.*$/iu', '', $meta( 'og:title' ) );
+	$out['date']  = $meta( 'article:published_time' );
+	if ( $out['date'] === '' ) {
+		$t           = $xp->query( '//time/@datetime' );
+		$out['date'] = $t && $t->length ? (string) $t->item( 0 )->nodeValue : '';
+	}
+	$out['excerpt'] = $meta( 'og:description' ) ?: $meta( 'description' );
+	$out['image']   = $meta( 'og:image' );
+	foreach ( $xp->query( "//a[contains(concat(' ', normalize-space(@rel), ' '), ' category ')] | //a[contains(@href, '/category/')]" ) as $a ) {
+		$out['cats'][] = mb_strtolower( trim( $a->textContent ) );
+	}
+	$out['cats'] = array_values( array_unique( array_filter( $out['cats'] ) ) );
+	foreach ( [ "//*[contains(concat(' ', normalize-space(@class), ' '), ' entry-content ')]", "//*[contains(@class, 'post-content')]", "//*[contains(@class, 'td-post-content')]", '//article', '//main' ] as $q ) {
+		$n = $xp->query( $q );
+		if ( $n && $n->length ) {
+			$node = $n->item( 0 );
+			// Scripts, delingsknapper, relaterede indlæg og lign. hører til det gamle tema, ikke til teksten.
+			foreach ( $xp->query( ".//script | .//style | .//noscript | .//iframe | .//form | .//*[contains(@class, 'sharedaddy') or contains(@class, 'share') or contains(@class, 'related') or contains(@class, 'jp-relatedposts') or contains(@class, 'ez-toc') or contains(@class, 'wp-block-buttons') or contains(@class, 'yarpp')]", $node ) as $bad ) {
+				$bad->parentNode && $bad->parentNode->removeChild( $bad );
+			}
+			$html = '';
+			foreach ( $node->childNodes as $c ) {
+				$html .= $doc->saveHTML( $c );
+			}
+			$out['html'] = trim( $html );
+			break;
+		}
+	}
+	$out['html'] = preg_replace( '#\s(?:srcset|sizes|data-srcset|data-lazy-srcset)="[^"]*"#i', '', $out['html'] );
+	return $out;
+}
+
+/** Fjerner indlæg fra det gamle site, der ikke skal med (fx WordPress' tomme eksempelindlæg). */
+function playform_legacy_cleanup(): void {
+	// Version 2 (5. nov. 2026): billederne hentes nu direkte fra det gamle site. Artiklerne fra første import manglede
+	// billeder, så de slettes og hentes igen (ingen er redigeret endnu).
+	if ( (int) get_option( 'playform_legacy_v' ) < 2 ) {
+		foreach ( get_posts( [ 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 100, 'meta_key' => '_pf_legacy_post', 'meta_value' => 1, 'fields' => 'ids' ] ) as $pid ) { // phpcs:ignore
+			wp_delete_post( (int) $pid, true );
+		}
+		delete_option( 'playform_legacy_posts' );
+		update_option( 'playform_legacy_v', 2, false );
+	}
+	foreach ( get_posts( [ 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 20, 'meta_key' => '_pf_legacy_post', 'meta_value' => 1 ] ) as $p ) { // phpcs:ignore
+		// Fjernede købsguides uden produkter (ejerens valg 7. nov. 2026) – adresserne viderestilles i playform_legacy_redirects().
+		if ( in_array( $p->post_name, [ 'shelter', 'uv-telt-baby', 'parasol-firkantet', 'parasol-med-tilt', 'terrassevarmer' ], true ) ) {
+			wp_delete_post( $p->ID, true );
+			continue;
+		}
+		if ( str_contains( $p->post_content, 'Welcome to WordPress' ) ) {
+			wp_delete_post( $p->ID, true );
+		}
+	}
+}
+
+function playform_import_legacy_posts( int $limit = 3 ): void {
 	$file = get_template_directory() . '/content/legacy-posts.php';
 	$list = is_readable( $file ) ? (array) require $file : [];
 	$done = (array) get_option( 'playform_legacy_posts', [] );
-	$todo = array_diff_key( $list, array_filter( $done, static fn( $v ) => 'ok' === $v ) );
+	$todo = array_filter( $list, static fn( $o, $slug ) => ! in_array( $done[ $slug ] ?? '', [ 'ok', 'sprunget over' ], true ) && ( (int) ( $done[ $slug . '#n' ] ?? 0 ) ) < 4, ARRAY_FILTER_USE_BOTH );
 	if ( ! $todo ) {
 		return;
 	}
@@ -935,34 +1002,48 @@ function playform_import_legacy_posts( int $limit = 4 ): void {
 		wp_schedule_single_event( time() + 120, 'playform_legacy_posts' );
 	}
 	$author = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
-	$tz     = new DateTimeZone( 'Europe/Copenhagen' ); // datoerne i legacy-posts.php er dansk tid
-	$gmt    = static function ( string $local ) use ( $tz ): string {
-		return ( new DateTime( $local, $tz ) )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
-	};
 	foreach ( array_slice( $todo, 0, $limit, true ) as $slug => $opt ) {
-		$done[ $slug ] = 'fejl'; // gemmes med det samme, så en artikel, der får kørslen til at gå ned, ikke blokerer resten
+		$done[ $slug ]        = 'fejl';
+		$done[ $slug . '#n' ] = (int) ( $done[ $slug . '#n' ] ?? 0 ) + 1; // højst 4 forsøg
 		update_option( 'playform_legacy_posts', $done, false );
 		if ( get_posts( [ 'name' => $slug, 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] ) ) {
 			$done[ $slug ] = 'ok';
 			update_option( 'playform_legacy_posts', $done, false );
 			continue;
 		}
-		if ( empty( $opt['title'] ) || empty( $opt['html'] ) ) {
+		$raw = playform_legacy_fetch( PLAYFORM_LEGACY_SOURCE . '/' . $slug . '/' );
+		$p   = playform_legacy_parse( $raw );
+		if ( str_contains( $p['html'], 'Welcome to WordPress' ) ) { // WordPress' tomme eksempelindlæg
+			$done[ $slug ] = 'sprunget over';
+			update_option( 'playform_legacy_posts', $done, false );
 			continue;
 		}
-		$cat_name = ! empty( $opt['hidden'] ) ? 'Annonce' : 'Viden';
+		if ( $p['html'] === '' || $p['title'] === '' ) {
+			continue;
+		}
+		$up = wp_upload_dir();
+		wp_mkdir_p( $up['basedir'] . '/playform/legacy-posts' );
+		file_put_contents( $up['basedir'] . '/playform/legacy-posts/' . $slug . '.html', $raw ); // phpcs:ignore
+		file_put_contents( $up['basedir'] . '/playform/legacy-posts/' . $slug . '.json', wp_json_encode( array_diff_key( $p, [ 'html' => 1 ] ) + [ 'chars' => strlen( $p['html'] ) ] ) ); // phpcs:ignore
+		$ts = $p['date'] ? strtotime( $p['date'] ) : false;
+		if ( empty( $opt['keep'] ) && $ts && $ts < strtotime( '2023-01-01' ) && preg_grep( '/sponsor|annonce/', $p['cats'] ) ) {
+			$done[ $slug ] = 'sprunget over'; // linkbuilding fra før 2023
+			update_option( 'playform_legacy_posts', $done, false );
+			continue;
+		}
+		$cat_name = ! empty( $opt['hidden'] ) ? 'Annonce' : ( $opt['cat'] ?? 'Viden' );
 		$cat      = term_exists( $cat_name, 'category' ) ?: wp_insert_term( $cat_name, 'category' );
-		$date     = (string) ( $opt['date'] ?? current_time( 'mysql' ) );
+		$date     = $ts ? wp_date( 'Y-m-d H:i:s', $ts ) : current_time( 'mysql' );
 		$id       = wp_insert_post(
 			[
 				'post_type'     => 'post',
 				'post_status'   => 'publish',
 				'post_name'     => $slug,
-				'post_title'    => (string) $opt['title'],
-				'post_excerpt'  => (string) ( $opt['excerpt'] ?? '' ),
-				'post_content'  => '', // teksten sættes nedenfor, når billederne er lagt i uploads
+				'post_title'    => html_entity_decode( $p['title'], ENT_QUOTES, 'UTF-8' ),
+				'post_excerpt'  => html_entity_decode( $p['excerpt'], ENT_QUOTES, 'UTF-8' ),
+				'post_content'  => $p['html'],
 				'post_date'     => $date,
-				'post_date_gmt' => $gmt( $date ),
+				'post_date_gmt' => get_gmt_from_date( $date ),
 				'post_category' => is_wp_error( $cat ) ? [] : [ (int) ( is_array( $cat ) ? $cat['term_id'] : $cat ) ],
 				'post_author'   => $author ? (int) $author[0] : 1,
 			],
@@ -972,60 +1053,32 @@ function playform_import_legacy_posts( int $limit = 4 ): void {
 			continue;
 		}
 		update_post_meta( $id, '_pf_legacy_post', 1 );
+		// Billeder i teksten hentes til vores egen server (ingen kald til tredjepart fra den offentlige side).
+		if ( preg_match_all( '#(?<=src=")https?://(?:www\.)?outdoorland\.dk/[^"]+#i', $p['html'], $mm ) ) {
+			$html = $p['html'];
+			foreach ( array_unique( $mm[0] ) as $remote ) {
+				$tmp = playform_legacy_download( $remote );
+				$att = is_wp_error( $tmp ) ? $tmp : media_handle_sideload( [ 'name' => basename( (string) wp_parse_url( $remote, PHP_URL_PATH ) ), 'tmp_name' => $tmp ], $id );
+				$html = is_wp_error( $att ) ? preg_replace( '#<img[^>]+' . preg_quote( $remote, '#' ) . '[^>]*>#', '', $html ) : str_replace( $remote, (string) wp_get_attachment_url( $att ), $html );
+			}
+			wp_update_post( [ 'ID' => $id, 'post_content' => $html ] );
+		}
 		if ( ! empty( $opt['hidden'] ) ) {
 			update_post_meta( $id, '_pf_hidden', 1 );
 			delete_transient( 'playform_hidden_posts' );
 		}
-		if ( ! empty( $opt['sponsored'] ) ) {
-			update_post_meta( $id, '_pf_sponsored', 1 ); // mærket "Annonce" (synkroniseres også af init-krogen længere nede)
-		}
-		// Billederne (assets/img/legacy/) lægges i uploads; samme fil bruges kun én gang (fx udvalgt billede og billede i teksten).
-		$media = (array) get_option( 'playform_legacy_media', [] );
-		$att_for = static function ( string $name ) use ( $id, &$media ): int {
-			if ( ! empty( $media[ $name ] ) && get_post( (int) $media[ $name ] ) ) {
-				return (int) $media[ $name ];
-			}
-			$src = get_template_directory() . '/assets/img/legacy/' . $name;
-			if ( ! is_readable( $src ) ) {
-				return 0;
-			}
-			$tmp = wp_tempnam( $name );
-			copy( $src, $tmp );
-			$att = media_handle_sideload( [ 'name' => $name, 'tmp_name' => $tmp ], $id );
-			if ( is_wp_error( $att ) ) {
-				@unlink( $tmp ); // phpcs:ignore
-				return 0;
-			}
-			update_post_meta( $att, '_pf_legacy_img', $name ); // playform_article_images() lader det være
-			$media[ $name ] = (int) $att;
-			update_option( 'playform_legacy_media', $media, false );
-			return (int) $att;
-		};
-		$html = preg_replace_callback(
-			'#\{IMG\}/([A-Za-z0-9._-]+)#',
-			static function ( array $m ) use ( $att_for ): string {
-				$att = $att_for( $m[1] );
-				$url = $att ? (string) wp_get_attachment_url( $att ) : '';
-				return $url ?: get_template_directory_uri() . '/assets/img/legacy/' . $m[1]; // reserve: temaets egen kopi
-			},
-			trim( (string) $opt['html'] )
-		);
-		wp_update_post( [ 'ID' => $id, 'post_content' => $html ] );
-		if ( ! empty( $opt['image'] ) ) {
-			$att = $att_for( (string) $opt['image'] );
-			if ( $att ) {
-				set_post_thumbnail( $id, $att );
-				update_post_meta( $id, '_pf_legacy_img', (string) $opt['image'] );
-				if ( ! get_post_meta( $att, '_wp_attachment_image_alt', true ) ) {
-					update_post_meta( $att, '_wp_attachment_image_alt', (string) $opt['title'] );
+		// 'image' => false: det gamle udvalgte billede passer ikke til artiklen (fx samme billede på flere sider) – så
+		// sætter playform_article_images() et billede fra Pexels i stedet.
+		if ( $p['image'] && false !== ( $opt['image'] ?? true ) ) {
+			$tmp = playform_legacy_download( $p['image'] );
+			if ( ! is_wp_error( $tmp ) ) {
+				$att = media_handle_sideload( [ 'name' => basename( (string) wp_parse_url( $p['image'], PHP_URL_PATH ) ), 'tmp_name' => $tmp ], $id );
+				if ( ! is_wp_error( $att ) ) {
+					set_post_thumbnail( $id, $att );
+					update_post_meta( $id, '_pf_legacy_img', $p['image'] ); // playform_article_images() lader det være
 				}
 			}
 		}
-		// Senest opdateret som på det gamle site (wp_insert_post sætter altid "nu").
-		$modified = (string) ( $opt['modified'] ?? $date );
-		global $wpdb;
-		$wpdb->update( $wpdb->posts, [ 'post_modified' => $modified, 'post_modified_gmt' => $gmt( $modified ) ], [ 'ID' => $id ] );
-		clean_post_cache( $id );
 		$done[ $slug ] = 'ok';
 		update_option( 'playform_legacy_posts', $done, false );
 	}
@@ -1039,8 +1092,87 @@ add_action(
 		$res = \Playform\Feeds\Importer::reclassify();
 		update_option( 'playform_config_hash', (string) md5_file( WP_PLUGIN_DIR . '/playform-feeds/src/Config.php' ), false );
 		update_option( 'playform_reclassify_last', [ 'time' => current_time( 'mysql' ) ] + $res, false );
+		playform_remove_dropped_categories();
+		if ( ! wp_next_scheduled( 'playform_purge_excluded' ) ) {
+			wp_schedule_single_event( time() + 120, 'playform_purge_excluded' );
+		}
+		if ( method_exists( '\\Playform\\Feeds\\ImageCache', 'purge_inactive' ) ) {
+			update_option( 'playform_image_purge_last', [ 'time' => current_time( 'mysql' ), 'deleted' => \Playform\Feeds\ImageCache::purge_inactive() ], false );
+		}
 	}
 );
+
+/**
+ * Sletter produkter permanent, hvis alle deres tilbud er udelukket (ejerens valg 26. nov. 2026: databasen var over
+ * kvoten – fiskeri-småting, fodtøj uden for vandre-/jagtstøvler, fiskeri under 150 kr). Kun kladder uden aktive tilbud.
+ * Direkte SQL i portioner á 1.000 (wp_delete_post er for tungt til titusinder), fortsætter via cron til alt er væk.
+ */
+add_action(
+	'playform_purge_excluded',
+	static function () {
+		global $wpdb;
+		@set_time_limit( 0 ); // phpcs:ignore
+		$o   = \Playform\Feeds\Offers::table();
+		$h   = \Playform\Feeds\PriceHistory::table();
+		$ids = array_map( 'intval', (array) $wpdb->get_col(
+			"SELECT p.ID FROM {$wpdb->posts} p
+			 WHERE p.post_type = 'product' AND p.post_status = 'draft'
+			 AND EXISTS ( SELECT 1 FROM $o x WHERE x.product_id = p.ID )
+			 AND NOT EXISTS ( SELECT 1 FROM $o x WHERE x.product_id = p.ID AND x.category <> 'exclude' )
+			 LIMIT 1000"
+		) );
+		if ( ! $ids ) {
+			$wpdb->query( "OPTIMIZE TABLE {$wpdb->posts}, {$wpdb->postmeta}, {$wpdb->term_relationships}, $o, $h" );
+			update_option( 'playform_purge_excluded_done', current_time( 'mysql' ), false );
+			return;
+		}
+		$in = implode( ',', $ids );
+		$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ($in)" );
+		$wpdb->query( "DELETE FROM {$wpdb->term_relationships} WHERE object_id IN ($in)" );
+		$wpdb->query( "DELETE FROM $h WHERE product_id IN ($in)" );
+		$wpdb->query( "DELETE FROM $o WHERE product_id IN ($in)" );
+		$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN ($in) OR ( post_parent IN ($in) AND post_type IN ('attachment','product_variation') )" );
+		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}wc_product_meta_lookup'" ) ) {
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}wc_product_meta_lookup WHERE product_id IN ($in)" );
+		}
+		update_option( 'playform_purge_excluded_count', (int) get_option( 'playform_purge_excluded_count', 0 ) + count( $ids ), false );
+		wp_cache_flush();
+		wp_schedule_single_event( time() + 60, 'playform_purge_excluded' );
+	}
+);
+
+/** Slettede produktsider svarer 410 (væk for altid), så Google fjerner dem hurtigt. */
+add_action(
+	'template_redirect',
+	static function () {
+		if ( is_404() && str_starts_with( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/produkt/' ) ) { // phpcs:ignore
+			status_header( 410 );
+		}
+	},
+	1
+);
+
+/**
+ * Hovedkategorier, der er fjernet fra Config::categories() (fx Outdoortøj 7. nov. 2026), slettes med underkategorier,
+ * så adresserne giver 404 og playform_legacy_redirects() sender dem videre. Produkterne er allerede skjult af reclassify.
+ */
+function playform_remove_dropped_categories(): void {
+	$keep = array_keys( \Playform\Feeds\Config::categories() );
+	foreach ( [] as $slug ) {
+		if ( in_array( $slug, $keep, true ) ) {
+			continue;
+		}
+		$t = get_term_by( 'slug', $slug, 'product_cat' );
+		if ( ! $t ) {
+			continue;
+		}
+		foreach ( (array) get_term_children( $t->term_id, 'product_cat' ) as $child ) {
+			wp_delete_term( (int) $child, 'product_cat' );
+		}
+		wp_delete_term( $t->term_id, 'product_cat' );
+	}
+	delete_transient( 'playform_menu' );
+}
 
 /**
  * Skjulte artikler (_pf_hidden, se content/legacy-posts.php) vises ikke i lister: Viden & guides, emnesider,
@@ -1141,70 +1273,6 @@ add_action(
 	40
 );
 
-/**
- * Omskrevne solgte artikler (ejerens valg 10. nov. 2026): 'rewrite' => N i content/legacy-posts.php lægger den nye tekst
- * og det nye uddrag på artiklen én gang (meta _pf_rewrite). Titel, adresse, links og ankertekster er de samme.
- * Hentes også ud af papirkurven (de lå der kortvarigt).
- */
-add_action(
-	'init',
-	static function (): void {
-		$file = get_template_directory() . '/content/legacy-posts.php';
-		$list = is_readable( $file ) ? (array) require $file : [];
-		$key  = md5( (string) wp_json_encode( array_map( static fn( $o ) => $o['rewrite'] ?? 0, $list ) ) );
-		if ( get_option( 'playform_rewrite_v' ) === $key ) {
-			return;
-		}
-		foreach ( $list as $slug => $opt ) {
-			if ( empty( $opt['rewrite'] ) ) {
-				continue;
-			}
-			$ids = get_posts( [ 'post_type' => 'post', 'post_status' => 'trash', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_wp_desired_post_slug', 'meta_value' => $slug ] );
-			if ( $ids ) {
-				wp_untrash_post( $ids[0] );
-				wp_update_post( [ 'ID' => $ids[0], 'post_status' => 'publish', 'post_name' => $slug ] );
-			}
-			$p = get_page_by_path( $slug, OBJECT, 'post' );
-			if ( ! $p || (int) get_post_meta( $p->ID, '_pf_rewrite', true ) >= (int) $opt['rewrite'] ) {
-				continue;
-			}
-			wp_update_post( [ 'ID' => $p->ID, 'post_content' => trim( (string) $opt['html'] ), 'post_excerpt' => (string) ( $opt['excerpt'] ?? '' ), 'post_status' => 'publish' ] );
-			update_post_meta( $p->ID, '_pf_rewrite', (int) $opt['rewrite'] );
-		}
-		update_option( 'playform_rewrite_v', $key, false );
-	},
-	30
-);
-
-/**
- * SiteGround Securitys aktivitetslog (sgs_log_events/sgs_log_visitors) fyldte 765 MB af Outdoorlands database
- * (26. nov. 2026, ejerens valg): tømmes nu og derefter hver dag, og loggen slås fra. Firewall og login-beskyttelse virker.
- */
-function playform_truncate_sgs_logs(): void {
-	global $wpdb;
-	foreach ( [ 'sgs_log_events', 'sgs_log_visitors' ] as $t ) {
-		$t = $wpdb->prefix . $t;
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) ) {
-			$wpdb->query( "TRUNCATE TABLE $t" );
-		}
-	}
-	update_option( 'sg_security_disable_activity_log', 1 );
-}
-add_action(
-	'init',
-	static function () {
-		if ( get_option( 'playform_sgs_logs_v' ) !== '1' ) {
-			update_option( 'playform_sgs_logs_v', '1', false );
-			playform_truncate_sgs_logs();
-		}
-		if ( ! wp_next_scheduled( 'playform_sgs_logs_daily' ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'playform_sgs_logs_daily' );
-		}
-	},
-	40
-);
-add_action( 'playform_sgs_logs_daily', 'playform_truncate_sgs_logs' );
-
 /** Skrivebeskyttet diagnose (26. nov. 2026): tabelstørrelser og oprydningsstatus. ?pf_dbsize=<nøgle> */
 add_action(
 	'init',
@@ -1243,6 +1311,35 @@ add_action(
 	},
 	1
 );
+
+/**
+ * SiteGround Securitys aktivitetslog (sgs_log_events/sgs_log_visitors) fyldte 765 MB af Outdoorlands database
+ * (26. nov. 2026, ejerens valg): tømmes nu og derefter hver dag, og loggen slås fra. Firewall og login-beskyttelse virker.
+ */
+function playform_truncate_sgs_logs(): void {
+	global $wpdb;
+	foreach ( [ 'sgs_log_events', 'sgs_log_visitors' ] as $t ) {
+		$t = $wpdb->prefix . $t;
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) ) {
+			$wpdb->query( "TRUNCATE TABLE $t" );
+		}
+	}
+	update_option( 'sg_security_disable_activity_log', 1 );
+}
+add_action(
+	'init',
+	static function () {
+		if ( get_option( 'playform_sgs_logs_v' ) !== '1' ) {
+			update_option( 'playform_sgs_logs_v', '1', false );
+			playform_truncate_sgs_logs();
+		}
+		if ( ! wp_next_scheduled( 'playform_sgs_logs_daily' ) ) {
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'playform_sgs_logs_daily' );
+		}
+	},
+	40
+);
+add_action( 'playform_sgs_logs_daily', 'playform_truncate_sgs_logs' );
 
 /** Engangsoprydning 27. nov. 2026: gamle filter-caches (pf_catmeta*) og forældede transients fyldte databasen. */
 add_action(

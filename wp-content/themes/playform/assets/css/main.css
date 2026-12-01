@@ -1,4 +1,4 @@
-/* Koffee (samme tema som Kitzhen og Fitbase) – samme udtryk som designet: hvid, sort, BDO Grotesk, afrundede hjørner, tynde streger. */
+/* Outdoorland (samme tema som Kitzhen, Fitbase og Pizzalicious) – samme udtryk som designet: hvid, sort, BDO Grotesk, afrundede hjørner, tynde streger. */
 :root {
 	--ink: #111111;
 	--ink-2: #3F3F3B;
@@ -9,11 +9,8 @@
 	--soft: #F4F4F1;
 	--img: #F1F1EE;
 	--tile: #EDECE8;
-	--accent: #754B21; /* kaffebrun fra bønnen i logoet */
-	--accent-hover: #5E3B19; /* lidt mørkere til hover */
-	--accent-tint: rgba(117, 75, 33, 0.15); /* lys ring om prikker */
-	--accent-shadow: rgba(117, 75, 33, 0.22);
-	--on-accent: #FFFFFF; /* hvid tekst på den brune accent */
+	--accent: #008556; /* Techtime-grøn: logoets #00B876 gjort mørkere, så hvid tekst kan læses */
+	--on-accent: #FFFFFF;
 	--sale: #B42318;
 	--ok: #1E9E4A;
 	--warn: #D97706;
@@ -627,7 +624,7 @@ a.usp__item:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Artikelheader: lille kicker, forfatter og fakta på én fin linje */
 .kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 5px 10px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--ink); }
-.kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(0,133,86,.15); }
 .guide__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; width: 100%; max-width: 860px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted-2); }
 .guide__author { display: inline-flex; align-items: center; gap: 12px; }
 .guide__author > span { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
@@ -657,7 +654,7 @@ a.usp__item:hover b { text-decoration: underline; text-underline-offset: 3px; }
 /* Viden & guides: fremhævet guide + gitter */
 .guides-index { padding-top: 48px; }
 .kicker--sm { padding: 4px 10px 3px 8px; font-size: 10.5px; }
-.kicker--sm i { width: 5px; height: 5px; box-shadow: 0 0 0 2px var(--accent-tint); }
+.kicker--sm i { width: 5px; height: 5px; box-shadow: 0 0 0 2px rgba(0,133,86,.15); }
 .gcard { display: flex; flex-direction: column; gap: 16px; }
 .gcard__img { display: block; aspect-ratio: 3 / 2; border-radius: var(--r-l); overflow: hidden; background: var(--tile); }
 .gcard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
@@ -816,7 +813,7 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .guide__head .crumbs { margin-bottom: 4px; }
 .byline__txt b span { font-weight: 400; color: var(--muted-2); }
 .guide__cat { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
-.guide__cat i { width: 6px; height: 6px; margin: 0 2px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.guide__cat i { width: 6px; height: 6px; margin: 0 2px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(0,133,86,.15); }
 .guide__cat:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1081px) {
 	.guide__head { max-width: 1080px; }
@@ -1126,8 +1123,8 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 @media (max-width: 760px) { .rel { margin: 24px 0 44px; padding-top: 18px; } .rel__title { font-size: 16px; margin-bottom: 12px; } .rel__col a { padding: 5px 11px; font-size: 13px; } }
 
 /* Købsknappen i accentfarven (fra logoet): den vigtigste handling skal skille sig ud fra resten af siden */
-.btn-shop { background: var(--accent); color: var(--on-accent); border: 0; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 16px var(--accent-shadow); }
-.btn-shop:hover, .btn-shop:focus-visible { background: var(--accent-hover); color: var(--on-accent); }
+.btn-shop { background: var(--accent); color: var(--on-accent); border: 0; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 16px rgba(0,133,86,.22); }
+.btn-shop:hover, .btn-shop:focus-visible { background: #006B45; color: var(--on-accent); }
 .btn-shop svg { color: inherit; }
 
 /* Artikelhoved: kompakt og i samme skriftstørrelse */
@@ -1410,19 +1407,86 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .review-card__go { flex: 0 0 auto; color: #fff; opacity: .7; }
 @media (max-width: 640px) { .review-card { padding: 16px; gap: 12px; } .review-card__icon { width: 36px; height: 36px; } .review-card__body b { font-size: 15.5px; } .review-card__go { display: none; } }
 
-/* Koffee: logoet er bredt og lavt (bønne + ordmærke, ca. 4,6:1), så højden holdes lav og bredden følger med. */
-.logo img { height: 32px; width: auto; max-width: none; }
-@media (max-width: 1080px) { .logo img { height: 28px; } }
-@media (max-width: 760px) { .logo img { height: 26px; } }
-@media (max-width: 380px) { .logo img { height: 23px; } }
-.site-footer img[src*="logo-white"] { height: 34px; width: auto; }
-@media (max-width: 760px) { .site-footer img[src*="logo-white"] { height: 30px; } }
+/* Techtime: logoet er bredt (ca. 8:1), så det får en lav højde. */
+.logo img { height: 26px; width: auto; }
+@media (max-width: 1080px) { .logo img { height: 23px; } }
+@media (max-width: 760px) { .logo img { height: 21px; } }
+.site-footer img[src*="logo-white"] { height: 28px; width: auto; }
 
 /* Sådan fungerer … (inc/how.php) */
 .how .lead { font-size: 17px; line-height: 1.7; color: var(--ink); }
 .how h2 { margin-top: 36px; }
 .how .note { font-size: 13px; color: var(--ink-3, var(--ink-2)); }
 
+/* Outdoorland: headeren har en meget lys, dæmpet grågrøn baggrund (ejerens ønske 5. nov. 2026). */
+:root { --header-bg: #E6EAE0; }
+.site-header { background: var(--header-bg); border-bottom-color: #D7DDCD; }
+.site-header .search { background: #fff; border-color: #D2D8C8; }
+.site-header__row::before { border-top-color: #D7DDCD !important; }
+
+/* Outdoorland: topbar og kampagnebar i mørk skovgrøn (matcher logoet) i stedet for sort. */
+:root { --forest: #141716; --forest-2: #2B2F2D; --sage: #9FD9C2; }
+.campaign-bar { background: var(--forest); }
+.campaign-bar__track, .campaign-bar__track:hover, .campaign-bar__track:focus { color: #DDE3D5; }
+.campaign-bar__item i { background: var(--sage); }
+.campaign-bar__btn { background: var(--accent); color: #fff; }
+.campaign-bar__btn:hover, .campaign-bar__btn:focus-visible { background: #006B45; color: #fff; }
+
+/* Menuen: skovgrønne links med grøn understregning og hover. */
+.mm__link { color: var(--forest-2); transition: color .2s ease; }
+.mm__link::after { height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+.mm__item:hover > .mm__link, .mm__item:focus-within > .mm__link, .mm__link.is-active { color: var(--accent); }
+.mm__link--sale, .mm__item:hover > .mm__link--sale { color: var(--sale); }
+.mm__link--sale::after { background: var(--sale); }
+.knowledge a:not(.knowledge__sale) { color: var(--forest-2); transition: color .2s ease; }
+.knowledge a:not(.knowledge__sale):hover { color: var(--accent); }
+.mm__title { color: var(--accent); }
+
+/* Outdoorland: lys topbar, en anelse mørkere end headeren (ejerens ønske 5. nov. 2026). */
+.topbar { background: #DBE1D2; color: #4F5B48; border-bottom: 1px solid #D0D7C6; }
+.topbar b { color: #2B2F2D; }
+.topbar svg { color: #2B2F2D; }
+.topbar__usp li + li { border-left-color: rgba(43, 47, 45, .16); }
+.topbar__ad { color: #5E6A57; }
+.topbar__ad:hover { color: #2B2F2D; }
+.topbar__tag { border-color: rgba(43, 47, 45, .3); color: #2B2F2D; }
+.topbar__mob, .topbar__mob a { color: #5E6A57; }
+
+.topbar__mob .topbar__tag:hover { color: #2B2F2D; }
+
+/* ===================== Outdoorland: mere natur (5. nov. 2026) ===================== */
+/* Varm, lys baggrund i stedet for helt hvid */
+body { background: #FAFAF6; }
+
+/* Menuikoner (kun på brede skærme, hvor der er plads) */
+.mm__ico { display: inline-flex; margin-right: 7px; color: var(--accent); transition: transform .25s ease; }
+.mm__item:hover .mm__ico { transform: translateY(-1px); }
+@media (max-width: 1360px) { .mm__ico { display: none; } }
+
+/* Sidefoden: mørk skovgrøn (ingen mønstre – ejerens ønske) */
+.site-footer { background: #141716; }
+.site-footer .foot__title { color: #9FD9C2; }
+
+/* Mere luft om logoet på mobil */
+@media (max-width: 1080px) {
+	.site-header__row { padding: 13px 0; }
+}
+
+/* Sæsonens udstyr */
+.season__card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 30px 32px; border-radius: var(--r-l); background: #E9EDE4; }
+.season__icon { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.season__kicker { display: block; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.season__text h2 { font-size: 26px; margin-bottom: 6px; color: #1C1F1E; }
+.season__text p { margin: 0; color: #4A5543; max-width: 560px; }
+.season__chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 420px; }
+.season__chips a { padding: 9px 14px 8px; border-radius: 999px; background: #fff; border: 1px solid #D9DDDB; font-size: 13.5px; font-weight: 500; color: #1C1F1E; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.season__chips a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 900px) {
+	.season__card { grid-template-columns: auto minmax(0, 1fr); padding: 24px 20px; gap: 16px 18px; }
+	.season__chips { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+	.season__icon { width: 46px; height: 46px; }
+	.season__text h2 { font-size: 22px; }
+}
 
 /* Prisliste på mobil: én samlet, rolig liste – butik og lager til venstre, pris og en lille pil til højre. */
 @media (max-width: 760px) {
@@ -1470,6 +1534,13 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .two h2 { font-size: 30px; }
 @media (max-width: 900px) { .two h2 { font-size: 24px; } }
 
+/* Outdoorland: grøn som primær knapfarve (ejerens ønske 7. nov. 2026). */
+.btn, .cc__btn--solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:hover, .btn:focus-visible, .cc__btn--solid:hover { background: #006B45; border-color: #006B45; color: #fff; }
+.btn-out:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.offer--best .btn-out { border-color: var(--accent); background: var(--accent); color: #fff; }
+.offer--best .btn-out:hover { border-color: #006B45; background: #006B45; }
+
 /* Anmeldelseslinks i købsguides: kompakt og lys (ejerens ønske 7. nov. 2026) – fylder én linje, ikke en sort boks. */
 .review-card { margin: 8px 0; padding: 10px 14px; gap: 10px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line, rgba(11,11,10,.08)); color: var(--ink); }
 .review-card + .review-card { margin-top: 6px; }
@@ -1499,45 +1570,6 @@ ul.guide__facts { display: inline-flex; flex-wrap: wrap; align-items: center; ma
 .guide__basis { display: flex; align-items: flex-start; gap: 6px; margin: 12px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted-2); }
 .guide__basis svg { flex: none; margin-top: 1px; width: 13px; height: 13px; opacity: .8; }
 .guide__basis a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-
-/* Koffee: varme kaffenuancer i toppen (ejerens ønske 9. nov. 2026, som Outdoorlands grønne).
-   Headeren får en meget lys, varm cremefarve, topbaren en anelse mørkere, og kampagnebaren mørk espressobrun. */
-:root { --header-bg: #F5EEE6; --espresso: #2A1C11; --roast: #4A3322; --crema: #C9A27A; }
-.site-header { background: var(--header-bg); border-bottom-color: #E6DACB; }
-.site-header .search { background: #fff; border-color: #E0D3C3; }
-.site-header__row::before { border-top-color: #E6DACB !important; }
-
-.campaign-bar { background: var(--espresso); }
-.campaign-bar__track, .campaign-bar__track:hover, .campaign-bar__track:focus { color: #EADFD2; }
-.campaign-bar__item i { background: var(--crema); }
-.campaign-bar__btn { background: var(--accent); color: #fff; }
-.campaign-bar__btn:hover, .campaign-bar__btn:focus-visible { background: var(--accent-hover); color: #fff; }
-
-/* Menuen: mørkebrune links med brun understregning og hover. */
-.mm__link { color: var(--roast); transition: color .2s ease; }
-.mm__link::after { height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
-.mm__item:hover > .mm__link, .mm__item:focus-within > .mm__link, .mm__link.is-active { color: var(--accent); }
-.mm__link--sale, .mm__item:hover > .mm__link--sale { color: var(--sale); }
-.mm__link--sale::after { background: var(--sale); }
-.knowledge a:not(.knowledge__sale) { color: var(--roast); transition: color .2s ease; }
-.knowledge a:not(.knowledge__sale):hover { color: var(--accent); }
-.mm__title { color: var(--accent); }
-
-/* Lys topbar, en anelse mørkere end headeren. */
-.topbar { background: #EBE0D3; color: #6A5543; border-bottom: 1px solid #E0D3C3; }
-.topbar b { color: var(--roast); }
-.topbar svg { color: var(--roast); }
-.topbar__usp li + li { border-left-color: rgba(74, 51, 34, .16); }
-.topbar__ad { color: #6A5543; }
-.topbar__ad:hover { color: var(--roast); }
-.topbar__tag { border-color: rgba(74, 51, 34, .3); color: var(--roast); }
-.topbar__mob, .topbar__mob a { color: #6A5543; }
-.topbar__mob .topbar__tag:hover { color: var(--roast); }
-
-/* Koffee: knækket, varm hvid baggrund (som Outdoorlands #FAFAF6), og grå flader trukket en anelse mod beige,
-   så de ikke ser kolde ud på den varme baggrund. Kort, søgefelt og menuer forbliver hvide. */
-:root { --soft: #F4F0EA; --img: #F2EEE8; --tile: #ECE6DE; }
-body { background: #FCFAF7; }
 
 /* Prislisten på produktsiden (computer): hvide kort med blød skygge i stedet for en ren kant; det billigste
    tilbud får en accentstreg, en let accentkant og en udfyldt knap (ejerens ønske 9. nov. 2026). */
@@ -1574,22 +1606,6 @@ body { background: #FCFAF7; }
 	.mm__col a.mm__more { white-space: nowrap; }
 }
 
-/* Koffee: 8 kategorier fylder hele anden linje, så Viden, Købsguides og Tilbud står i første linje til venstre for søgefeltet
-   (ejeren 10. nov. 2026). */
-@media (min-width: 1081px) {
-	.site-header__row, .site-header__row:is(*) { grid-template-areas: "logo knowledge search" "mm mm mm"; }
-	.site-header__row > .knowledge { display: flex; justify-self: end; align-self: center; height: 46px; }
-	.site-header__row > .mm > .mm__item--plain { display: none !important; }
-	.site-header__row > .search { width: 400px; }
-	.site-header.is-searching .search { width: 480px; }
-}
-@media (min-width: 1081px) and (max-width: 1240px) { .site-header__row > .search { width: 300px; } .site-header__row > .mm { gap: 16px; } }
-
-/* Linjeikoner foran menupunkterne (kun på brede skærme, hvor der er plads). */
-.mm__ico { display: inline-flex; margin-right: 7px; color: var(--accent); transition: transform .25s ease; }
-.mm__item:hover .mm__ico { transform: translateY(-1px); }
-@media (max-width: 1320px) { .mm__ico { display: none; } }
-
 /* "Annonce" lige til højre for brødkrummerne i artikler og købsguides. */
 .guide__crumbrow { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; min-width: 0; }
 .guide__crumbrow .crumbs { margin-bottom: 0; min-width: 0; }
@@ -1598,7 +1614,7 @@ body { background: #FCFAF7; }
 @media (max-width: 640px) { .ad-chip { font-size: 9.5px; padding: 2px 7px 1px; } }
 
 /* Kampagnesider (Black Friday m.fl.): mørkt baggrundsbillede, alt centreret (10. nov. 2026). */
-.camp-hero { --camp-eyebrow: #D9A66B; --camp-btn: #D9A66B; --camp-btn-ink: #141210; position: relative; color: #fff; background: #0E0D0C url("../img/campaign-hero.jpg") center / cover no-repeat; isolation: isolate; }
+.camp-hero { --camp-eyebrow: #A9CF92; --camp-btn: #A9CF92; --camp-btn-ink: #141812; position: relative; color: #fff; background: #0E0D0C url("../img/campaign-hero.jpg") center / cover no-repeat; isolation: isolate; }
 .camp-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 85% at 50% 50%, rgba(12,11,10,.6) 0%, rgba(12,11,10,.9) 100%); }
 .camp-hero__inner { max-width: 860px; margin: 0 auto; padding: 64px 24px 60px; min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .camp-hero .crumbs { justify-content: center; margin: 0 0 24px; color: rgba(255,255,255,.65); }
@@ -1662,9 +1678,13 @@ body { background: #FCFAF7; }
 	.cat-top--camp { padding-top: 16px; }
 }
 
+/* "Se alle … tilbud" i kampagneheaderen glider blødt ned til produkterne (10. nov. 2026). */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+#katalog { scroll-margin-top: 16px; }
+
 /* Black Friday: svævende ikoner i stedet for foto (template-parts/campaign-pattern.php, 10. nov. 2026). */
-.camp-hero--pattern { background: #17110D; overflow: hidden; }
-.camp-hero--pattern::before { z-index: 0; background: radial-gradient(ellipse 42% 62% at 50% 50%, #17110D 0%, rgba(0,0,0,0) 100%); }
+.camp-hero--pattern { background: #0F1410; overflow: hidden; }
+.camp-hero--pattern::before { z-index: 0; background: radial-gradient(ellipse 42% 62% at 50% 50%, #0F1410 0%, rgba(0,0,0,0) 100%); }
 .camp-hero--pattern .camp-hero__inner { position: relative; z-index: 1; min-height: 460px; }
 .camp-pat { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .camp-pat .fl { position: absolute; display: inline-flex; color: #fff; transform: translate(-50%, -50%) rotate(var(--r)); animation: pf-float 10s ease-in-out infinite alternate; }
@@ -1674,14 +1694,6 @@ body { background: #FCFAF7; }
 @media (prefers-reduced-motion: reduce) { .camp-pat .fl { animation: none; } }
 @media (max-width: 900px) { .camp-pat .fl--wide { display: none; } .camp-pat .fl svg { width: 52px; height: 52px; } .camp-pat .fl--chip { font-size: 20px !important; } }
 @media (max-width: 640px) { .camp-hero--pattern .camp-hero__inner { min-height: 0; } .camp-pat .fl { opacity: .16 !important; } }
-
-/* "Se alle … tilbud" i kampagneheaderen glider blødt ned til produkterne (10. nov. 2026). */
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-#katalog { scroll-margin-top: 16px; }
-
-/* Kampagnebarens knap i den lyse karamel fra Black Friday-headeren, så den skiller sig ud på den mørkebrune bar (10. nov. 2026). */
-.campaign-bar__btn { background: #D9A66B; color: #17110D; }
-.campaign-bar__btn:hover, .campaign-bar__btn:focus-visible { background: #E6BB86; color: #17110D; }
 
 /* Prislisten: butikkens tilbud med førpris og besparelse (10. nov. 2026). */
 .badge--sale { background: var(--sale, #B42318); color: #fff; font-weight: 700; }

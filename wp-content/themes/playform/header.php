@@ -13,10 +13,10 @@
 <?php
 $pf_money = home_url( '/saadan-tjener-vi-penge/' );
 $pf_usps  = [
-	[ 'grid', 'Danske shops', 'samlet ét sted' ],
-	[ 'tag', 'Aktuelle tilbud', 'direkte fra butikkerne' ],
-	[ 'refresh', 'Priser opdateret', 'hver dag' ],
-	[ 'store', 'Køb direkte', 'hos shoppen' ],
+	[ 'grid', 'Mange elektronikbutikker', 'samlet ét sted' ],
+	[ 'tag', 'Tilbud', 'direkte fra butikkerne' ],
+	[ 'refresh', 'Nye priser', 'hver dag' ],
+	[ 'store', 'Handl direkte', 'hos butikken' ],
 ];
 ?>
 <div class="topbar">
@@ -30,7 +30,7 @@ $pf_usps  = [
 	</div>
 	<?php // Mobil: én linje, hvor fordelene skifter roligt ?>
 	<div class="topbar__mob">
-		<a class="topbar__tag" href="<?php echo esc_url( $pf_money ); ?>" title="Siden indeholder affiliate-links (reklamelinks)">Reklamelinks</a>
+		<a class="topbar__tag" href="<?php echo esc_url( $pf_money ); ?>" title="Der er reklamelinks (affiliate-links) på siden">Reklamelinks</a>
 		<span class="topbar__rot" aria-live="off">
 			<?php foreach ( $pf_usps as $i => [ $icon, $lead, $rest ] ) : ?>
 				<span class="topbar__msg<?php echo $i === 0 ? ' is-on' : ''; ?>"><?php echo playform_icon( $icon, 13, 1.5 ); // phpcs:ignore ?><b><?php echo esc_html( $lead ); ?></b> <?php echo esc_html( $rest ); ?></span>
@@ -43,7 +43,7 @@ $pf_usps  = [
 	<div class="wrap">
 		<div class="site-header__row">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo" aria-label="<?php echo esc_attr( playform_site( 'name' ) ); ?> forside">
-				<img src="<?php echo esc_url( playform_asset( 'logo.svg' ) ); ?>" alt="<?php echo esc_attr( playform_site( 'name' ) ); ?>" width="147" height="32">
+				<img src="<?php echo esc_url( playform_asset( 'logo.svg' ) ); ?>" alt="<?php echo esc_attr( playform_site( 'name' ) ); ?>" width="146" height="46">
 			</a>
 			<nav id="hovedmenu" class="mm" aria-label="Kategorier">
 				<button type="button" class="mm__back" hidden><?php echo playform_icon( 'chevron', 16 ); // phpcs:ignore ?><span>Tilbage</span></button>
@@ -66,7 +66,7 @@ $pf_usps  = [
 									<span class="mm__title">Kategorier</span>
 									<a class="mm__all" href="<?php echo esc_url( $item['url'] ); ?>">Se alle <?php echo esc_html( mb_strtolower( $item['label'] ) ); ?></a>
 									<?php foreach ( $item['primary'] as $i => $p ) : ?>
-										<a href="<?php echo esc_url( $p['url'] ); ?>" class="mm__cat<?php echo $i === 0 ? ' is-active' : ''; ?>" data-pane="<?php echo (int) $i; ?>"><?php echo esc_html( playform_mm_short( $p['label'], $item['label'] ) ); ?><?php echo playform_icon( 'chevron', 14 ); // phpcs:ignore ?></a>
+										<a href="<?php echo esc_url( $p['url'] ); ?>" class="mm__cat<?php echo $i === 0 ? ' is-active' : ''; ?>" data-pane="<?php echo (int) $i; ?>"><?php echo esc_html( $p['label'] ); ?><?php echo playform_icon( 'chevron', 14 ); // phpcs:ignore ?></a>
 									<?php endforeach; ?>
 								</div>
 								<?php foreach ( $item['primary'] as $i => $p ) : ?>
@@ -99,7 +99,7 @@ $pf_usps  = [
 										<?php endif; ?>
 										<a href="<?php echo esc_url( $p['tilbud'] ); ?>" class="mm__promo">
 											<img src="<?php echo esc_url( $p['img'] ); ?>"<?php echo playform_srcset( (string) $p['img'], '320px' ); // phpcs:ignore ?> alt="" loading="lazy">
-											<span class="mm__promo-body"><span class="mm__promo-title">Tilbud på <?php echo esc_html( mb_strtolower( $p['label'] ) ); ?></span><span class="mm__promo-sub">Butikkernes egne tilbud lige nu</span></span>
+											<span class="mm__promo-body"><span class="mm__promo-title">Tilbud på <?php echo esc_html( mb_strtolower( $p['label'] ) ); ?></span><span class="mm__promo-sub">Aktuelle tilbud fra butikkerne</span></span>
 											<span class="mm__promo-arrow" aria-hidden="true"><?php echo playform_icon( 'arrow-right', 18, 1.4 ); // phpcs:ignore ?></span>
 										</a>
 									</div>

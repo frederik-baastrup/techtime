@@ -21,20 +21,39 @@ final class Classifier {
 		$shop = Config::shops()[ $offer['shop'] ] ?? [];
 		$map  = $shop['category_map'] ?? null;
 		if ( is_array( $map ) ) {
-			$mapped = $map[ $cat ] ?? null;
-			if ( null === $mapped ) { // nøgler, der starter med '~', er regex mod butikkens kategori (fx KaffeImperiets lange kategorilister)
-				foreach ( $map as $k => $v ) {
-					if ( is_string( $k ) && str_starts_with( $k, '~' ) && self::m( substr( $k, 1 ), $cat ) ) {
-						$mapped = $v;
-						break;
+			$mapped = $map[ $cat ] ?? 'exclude';
+			// 'brand_map': mærker, der afgør placeringen uanset butikkens kategori (fx Thehuntingshops kajakker uden kategori).
+			if ( isset( $shop['brand_map'][ $brand ] ) ) {
+				$mapped = $shop['brand_map'][ $brand ];
+			}
+			// '?': butikskategorien er med, men kun vores egne regler (inkl. udelukkelser) afgør placeringen.
+			// '?:<regex>': som '?', men navnet skal også matche regex (fx kun bærbare grill fra en stor grillkategori).
+			if ( is_string( $mapped ) && str_starts_with( $mapped, '?:' ) ) {
+				if ( ! self::m( substr( $mapped, 2 ), $name ) ) {
+					return 'exclude';
+				}
+				$mapped = '?';
+			}
+			if ( '?' === $mapped ) {
+				foreach ( Config::exclude() as $pattern ) {
+					if ( self::m( $pattern, $name ) ) {
+						return 'exclude';
 					}
 				}
+				return self::first_match( $match_name ) ?: 'exclude';
 			}
-			$mapped = $mapped ?? 'exclude';
 			// 'refine': butikken sælger kun nichens varer – vores egne regler må placere varen mere præcist
-			// (fx en tamper i butikkens "Andet kaffeudstyr"), ellers bruges butikkens kategori.
+			// (fx en pizzasaks i butikkens "Andet pizzaudstyr"), ellers bruges butikkens kategori.
 			if ( 'exclude' !== $mapped && ! empty( $shop['refine'] ) ) {
 				return self::first_match( $match_name ) ?: $mapped;
+			}
+			// Fast kategori: udelukkelserne gælder stadig for navnet (fx montager og batterier i en optikkategori).
+			if ( 'exclude' !== $mapped ) {
+				foreach ( Config::exclude() as $pattern ) {
+					if ( self::m( $pattern, $name ) ) {
+						return 'exclude';
+					}
+				}
 			}
 			return $mapped;
 		}
@@ -47,12 +66,17 @@ final class Classifier {
 		$found = self::first_match( $match_name );
 		if ( ! $found && ! in_array( $cat, Config::meaningless_shop_categories(), true ) && $cat !== mb_strtolower( $offer['brand'] ) ) {
 			$found = self::first_match( $cat );
+			// Butikkens kategori ("Tøj og Sko") må ikke trække fx en parka ind i Fodtøj: kategoriens 'not' gælder også navnet (21. nov. 2026).
+			$def = $found ? ( Config::categories()[ $found ] ?? [] ) : [];
+			if ( ! empty( $def['not'] ) && self::m( $def['not'], $name ) ) {
+				$found = null;
+			}
 		}
 		// Tilbehør til maskiner (reservedele, filtre …) placeres for sig (Config::machine_categories()).
 		if ( $found && in_array( $found, Config::machine_categories(), true ) && self::m( Config::accessory_pattern(), $name ) ) {
 			$found = Config::accessory_target();
 		}
-		// Mærker, der kun laver udstyr til nichen (fx Espresso Tools til kaffe): tilbehør uden kategoriord i navnet.
+		// Mærker, der kun laver udstyr til nichen (fx Ooni til pizza): tilbehør uden kategoriord i navnet.
 		if ( ! $found && $brand !== '' && method_exists( Config::class, 'brand_categories' ) ) {
 			$found = Config::brand_categories()[ $brand ] ?? null;
 		}

@@ -108,17 +108,17 @@ while ( have_posts() ) :
 								<?php if ( 'shop' === $d['was_src'] ) : ?>
 									<span class="pricebox__ref">Butikkens førpris <s><?php echo esc_html( playform_kr( $d['was'] ) ); ?></s> · oplyst af <?php echo esc_html( $d['shop'] ); ?></span>
 								<?php else : ?>
-									<span class="pricebox__ref">Førpris <s><?php echo esc_html( playform_kr( $d['was'] ) ); ?></s> · det laveste, <?php echo esc_html( $d['shop'] ); ?> har taget i de 30 dage inden tilbuddet</span>
+									<span class="pricebox__ref">Førpris <s><?php echo esc_html( playform_kr( $d['was'] ) ); ?></s> · laveste pris hos <?php echo esc_html( $d['shop'] ); ?> i 30 dage forud for tilbuddet</span>
 								<?php endif; ?>
 							<?php elseif ( $d['drop'] && $d['ref'] ) : ?>
-								<span class="pricebox__ref">Laveste pris i 30 dage inden, målt af os: <?php echo esc_html( playform_kr( $d['ref'] ) ); ?></span>
+								<span class="pricebox__ref">Laveste pris 30 dage forud, målt af os: <?php echo esc_html( playform_kr( $d['ref'] ) ); ?></span>
 							<?php endif; ?>
 						</div>
 						<span class="stock<?php echo $best && $best['in_stock'] ? ' stock--in' : ''; ?>"><span class="stock__dot"></span><?php echo esc_html( $stock_txt ); ?></span>
 					</div>
 					<?php if ( $best ) : ?>
 						<a href="<?php echo esc_url( playform_aff_url( $best['url'], get_post_field( 'post_name', $id ), 'produktside' ) ); ?>" class="btn-shop" rel="sponsored nofollow noopener" referrerpolicy="strict-origin-when-cross-origin" target="_blank">Se pris hos <?php echo esc_html( $best['shop'] ); ?> <?php echo playform_icon( 'external', 18 ); // phpcs:ignore ?></a>
-						<span class="adnote"><b>Annonce</b>Vi tjener provision, når du køber via knappen.</span>
+						<span class="adnote"><b>Annonce</b>Vi modtager provision, hvis du køber via knappen.</span>
 						<ul class="pricebox__chips">
 							<?php
 							$bits = [];
@@ -142,7 +142,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 
 				<?php if ( $best ) : ?>
-					<p class="pd__legal">Du handler hos <?php echo esc_html( $best['shop'] ); ?> – vi sender dig bare videre. Prisen er inkl. moms<?php $u = playform_last_update_label(); echo $u ? ' og senest opdateret ' . esc_html( $u ) : ''; ?>.</p>
+					<p class="pd__legal">Selve købet foregår hos <?php echo esc_html( $best['shop'] ); ?>, som du bliver sendt videre til. Prisen er inkl. moms<?php $u = playform_last_update_label(); echo $u ? ' og blev opdateret ' . esc_html( $u ) : ''; ?>.</p>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -150,10 +150,10 @@ while ( have_posts() ) :
 
 	<section class="usps" aria-label="Sådan virker <?php echo esc_attr( playform_site( 'name' ) ); ?>">
 		<ul class="wrap usps__in">
-			<li><?php echo playform_icon( 'refresh', 18, 1.4 ); // phpcs:ignore ?><span><b>Opdateret hver dag</b>Priser og lager direkte fra shoppen</span></li>
-			<li><?php echo playform_icon( 'store', 18, 1.4 ); // phpcs:ignore ?><span><b>Du handler hos butikken</b>Butikkens egne vilkår for levering og retur</span></li>
-			<li><?php echo playform_icon( 'tag', 18, 1.4 ); // phpcs:ignore ?><span><b>Butikkernes egne tilbud</b>Maks. 14 dage gamle</span></li>
-			<li><?php echo playform_icon( 'grid', 18, 1.4 ); // phpcs:ignore ?><span><b>Flere shops på ét sted</b>Udvalg fra shops, vi samarbejder med</span></li>
+			<li><?php echo playform_icon( 'refresh', 18, 1.4 ); // phpcs:ignore ?><span><b>Opdateret hver dag</b>Pris og lager fra butikken selv</span></li>
+			<li><?php echo playform_icon( 'store', 18, 1.4 ); // phpcs:ignore ?><span><b>Du handler hos butikken</b>Levering og retur på butikkens vilkår</span></li>
+			<li><?php echo playform_icon( 'tag', 18, 1.4 ); // phpcs:ignore ?><span><b>Butikkernes egne tilbud</b>Højst 14 dage gamle</span></li>
+			<li><?php echo playform_icon( 'grid', 18, 1.4 ); // phpcs:ignore ?><span><b>Priser fra flere butikker</b>Fra de elektronikbutikker, vi samarbejder med</span></li>
 		</ul>
 	</section>
 
@@ -165,7 +165,7 @@ while ( have_posts() ) :
 	?>
 	<div>
 		<h2>Sammenlign priser</h2>
-		<p class="muted"><?php echo (int) $shops_n; ?> butikker har produktet. Vi viser den laveste pris inkl. fragt øverst – er fragten ikke oplyst, regner vi den som 0 kr.</p>
+		<p class="muted">Produktet fås hos <?php echo (int) $shops_n; ?> butikker. Laveste samlede pris (pris + fragt) står øverst; ukendt fragt tæller som 0 kr.</p>
 		<div class="offers">
 			<?php
 			// Samlet pris = pris + fragt (fragt kendes ikke altid). "Billigst" sættes på alle butikker med den laveste samlede pris.
@@ -212,7 +212,7 @@ while ( have_posts() ) :
 		?>
 		<div>
 			<h2>Prishistorik</h2>
-			<p class="muted">Den laveste pris hver dag, registreret af <?php echo esc_html( playform_site( 'name' ) ); ?></p>
+			<p class="muted">Laveste dagspris, registreret af <?php echo esc_html( playform_site( 'name' ) ); ?></p>
 			<?php get_template_part( 'template-parts/price-chart', null, [ 'history' => $history ] ); ?>
 		</div>
 		<?php
@@ -226,10 +226,10 @@ while ( have_posts() ) :
 		<?php
 		if ( $text ) {
 			the_content();
-			echo '<p class="ai-note">Denne tekst er lavet med AI ud fra butikkens oplysninger om produktet; tallene er tjekket automatisk.</p>';
+			echo '<p class="ai-note">Teksten er skrevet med AI-hjælp ud fra butikkens produktdata – tallene er tjekket automatisk mod dem.</p>';
 		} else {
 			// Butikkens egen tekst vises ikke (duplicate content) – kun vores egne tekster.
-			echo '<p class="muted">Vores egen tekst om produktet kommer snart. Kig i specifikationerne herunder – der står det, butikken har oplyst.</p>';
+			echo '<p class="muted">Beskrivelsen af produktet er på vej fra os. I mellemtiden står butikkens oplysninger i specifikationerne nedenfor.</p>';
 		}
 		$pros = array_filter( (array) get_post_meta( $id, '_pf_pros', true ) );
 		$cons = array_filter( (array) get_post_meta( $id, '_pf_cons', true ) );
@@ -272,7 +272,7 @@ while ( have_posts() ) :
 			}
 			?>
 		</dl>
-		<p class="specs__note">Specifikationerne er hentet fra butikkernes produktdata – der kan være afvigelser.</p>
+		<p class="specs__note">Oplysningerne kommer fra butikkernes produktdata, så der kan forekomme afvigelser.</p>
 	</div>
 	<?php
 	$specs_html = ob_get_clean();
