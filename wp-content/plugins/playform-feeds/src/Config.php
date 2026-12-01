@@ -35,8 +35,8 @@ final class Config {
 	}
 
 	/**
-	 * Partner-ads feeds (partnerid 14854). Godkendt 1. dec. 2026. Venter på svar: Alabazar, CleanFriend, COMTEK, E-Gear,
-	 * Enkl Sound, Paracon, Evermart, Føniks Computer, Geekd, PixelGear, Preloved Electronics, Specialkamera, Wavell, WEBdanes.
+	 * Partner-ads feeds (partnerid 14854). Godkendt 1. dec. 2026. Venter på svar: Alabazar, CleanFriend, E-Gear,
+	 * Enkl Sound, Paracon, Evermart, Føniks Computer, PixelGear, Preloved Electronics, Specialkamera, Wavell, WEBdanes.
 	 * Netsound er godkendt, men har intet feed. Disconetto (scene-, DJ- og lysudstyr) er fravalgt.
 	 * Kan overstyres med option 'playform_shops'.
 	 */
@@ -63,6 +63,8 @@ final class Config {
 			'nordicprojektor' => [ 'name' => 'NordicProjektor', 'url' => "$b&bannerid=117248&feedid=4377" ],
 			'screenbooster'   => [ 'name' => 'ScreenBooster.dk', 'url' => "$b&bannerid=113487&feedid=3953" ],
 			'greylime'        => [ 'name' => 'GreyLime', 'url' => "$b&bannerid=90612&feedid=2334" ],
+			// COMTEK (it-udstyr, godkendt 1. dec. 2026): meget erhverv – kun det, vores regler kan placere.
+			'comtek'          => [ 'name' => 'COMTEK', 'url' => "$b&bannerid=74162&feedid=1643" ],
 		];
 		$custom = get_option( 'playform_shops' );
 		return is_array( $custom ) && $custom ? $custom : $defaults;
