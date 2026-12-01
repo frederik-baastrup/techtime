@@ -440,7 +440,8 @@ add_filter(
  * Artiklerne beholder deres adresser (de importeres 1:1, se playform_import_legacy_posts()), så de står ikke her.
  */
 function playform_legacy_redirects(): array {
-	return [];
+	// Artikler fra det gamle techtime.dk over 3 år, som importen ikke flyttede med (playform_import_legacy_posts()): 410.
+	return array_fill_keys( array_keys( array_filter( (array) get_option( 'playform_legacy_posts', [] ), static fn( $v ) => 'sprunget over' === $v ) ), 410 );
 }
 
 add_action(

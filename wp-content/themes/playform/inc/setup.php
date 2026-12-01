@@ -256,7 +256,6 @@ function playform_run_upgrades(): void {
 	playform_seed_articles();
 	playform_fix_author_name();
 	playform_seed_best();
-	playform_legacy_cleanup();
 	// Er sorteringsreglerne (Config.php) ændret, sorteres alle tilbud igen i baggrunden.
 	if ( class_exists( '\\Playform\\Feeds\\Importer' ) && method_exists( '\\Playform\\Feeds\\Importer', 'reclassify' ) ) {
 		$hash = (string) md5_file( WP_PLUGIN_DIR . '/playform-feeds/src/Config.php' );
@@ -892,158 +891,133 @@ function playform_fix_default_site_name(): void {
 
 const PLAYFORM_LEGACY_SOURCE = 'https://techtime.dk';
 
+/** Værter, hvis links er affiliate-links (ikke solgte links). Alle andre eksterne links betyder "solgt artikel". */
+function playform_affiliate_hosts(): array {
+	return [ 'partner-ads.com', 'adtraction.com', 'adtr.co', 'go.adt', 'awin1.com', 'awin.com', 'tradedoubler.com', 'clk.tradedoubler.com', 'pin.partner-ads.com', 'track.adform.net', 'addrevenue.io', 'shareasale.com', 'amazon.', 'amzn.to', 'prf.hn', 'tradetracker.net', 'webgains.com', 'sovrn.com', 'viglink.com', 'impact.com', 'partnerize.com', 'daisycon', 'kelkoo', 'pricerunner' ];
+}
+
 /**
- * Det gamle outdoorland.dk kan ikke længere vise sine sider (WordPress-fejl, 5. nov. 2026), så artiklerne hentes fra
- * Internet Archive (web.archive.org): den nyeste gemte udgave af hver adresse, i den originale HTML ("id_").
- * Titel, tekst med alle links, dato og billede flyttes 1:1 til samme adresse. Artikler i kategorien "Sponsoreret"
- * fra før 2023 springes over (ejerens valg 5. nov. 2026). En kopi af den hentede HTML gemmes i uploads/playform/legacy-posts/.
+ * Henter ALLE artikler 1:1 fra det gamle sites REST API (titel, tekst med alle links, uddrag, dato, udvalgt billede
+ * og billeder i teksten) – side for side, så længe sitet ikke selv ligger på techtime.dk.
+ *
+ * Solgte artikler (ejeren 9. nov. 2026): alle artikler med links, der ikke er affiliate-links, er solgte. De mærkes
+ * "Annonce" (_pf_sponsored), og tekst og links må aldrig ændres. Solgte artikler, der er over 3 år gamle, flyttes
+ * ikke med (ejerens valg) – adressen svarer 410 (playform_legacy_redirects()).
+ * Artikler i content/legacy-posts.php kan styres enkeltvis: 'hidden' => true, 'sponsored' => true/false, 'skip' => true.
+ * Status og rapport: option playform_legacy_posts (slug => ok/sprunget over/fejl) og playform_legacy_report.
  */
-/**
- * Henter et billede fra det gamle site til en midlertidig fil: først direkte (det gamle site leverer stadig sine
- * filer, selv om WordPress fejler), ellers Internet Archives kopi.
- */
-function playform_legacy_download( string $url ) {
-	$tmp = download_url( $url, 45 );
-	if ( is_wp_error( $tmp ) && preg_match( '#^https?://(?:www\.)?outdoorland\.dk/#i', $url ) ) {
-		$tmp = download_url( 'https://web.archive.org/web/2026im_/' . $url, 45 );
-	}
-	return $tmp;
-}
-
-function playform_legacy_fetch( string $url ): string {
-	$res = wp_remote_get( 'https://web.archive.org/web/2026id_/' . $url, [ 'timeout' => 45, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; OutdoorlandImport/1.0)' ] );
-	return is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
-}
-
-/** @return array{title:string,date:string,html:string,excerpt:string,image:string,cats:array} */
-function playform_legacy_parse( string $raw ): array {
-	$out = [ 'title' => '', 'date' => '', 'html' => '', 'excerpt' => '', 'image' => '', 'cats' => [] ];
-	if ( $raw === '' ) {
-		return $out;
-	}
-	$doc = new DOMDocument();
-	libxml_use_internal_errors( true );
-	$doc->loadHTML( '<?xml encoding="UTF-8">' . $raw, LIBXML_NOERROR | LIBXML_NOWARNING );
-	libxml_clear_errors();
-	$xp   = new DOMXPath( $doc );
-	$meta = static function ( string $prop ) use ( $xp ): string {
-		$n = $xp->query( "//meta[@property='$prop' or @name='$prop']/@content" );
-		return $n && $n->length ? trim( (string) $n->item( 0 )->nodeValue ) : '';
-	};
-	$h1           = $xp->query( '//h1' );
-	$out['title'] = $h1 && $h1->length ? trim( $h1->item( 0 )->textContent ) : preg_replace( '/\s*[-–|]\s*Outdoorland.*$/iu', '', $meta( 'og:title' ) );
-	$out['date']  = $meta( 'article:published_time' );
-	if ( $out['date'] === '' ) {
-		$t           = $xp->query( '//time/@datetime' );
-		$out['date'] = $t && $t->length ? (string) $t->item( 0 )->nodeValue : '';
-	}
-	$out['excerpt'] = $meta( 'og:description' ) ?: $meta( 'description' );
-	$out['image']   = $meta( 'og:image' );
-	foreach ( $xp->query( "//a[contains(concat(' ', normalize-space(@rel), ' '), ' category ')] | //a[contains(@href, '/category/')]" ) as $a ) {
-		$out['cats'][] = mb_strtolower( trim( $a->textContent ) );
-	}
-	$out['cats'] = array_values( array_unique( array_filter( $out['cats'] ) ) );
-	foreach ( [ "//*[contains(concat(' ', normalize-space(@class), ' '), ' entry-content ')]", "//*[contains(@class, 'post-content')]", "//*[contains(@class, 'td-post-content')]", '//article', '//main' ] as $q ) {
-		$n = $xp->query( $q );
-		if ( $n && $n->length ) {
-			$node = $n->item( 0 );
-			// Scripts, delingsknapper, relaterede indlæg og lign. hører til det gamle tema, ikke til teksten.
-			foreach ( $xp->query( ".//script | .//style | .//noscript | .//iframe | .//form | .//*[contains(@class, 'sharedaddy') or contains(@class, 'share') or contains(@class, 'related') or contains(@class, 'jp-relatedposts') or contains(@class, 'ez-toc') or contains(@class, 'wp-block-buttons') or contains(@class, 'yarpp')]", $node ) as $bad ) {
-				$bad->parentNode && $bad->parentNode->removeChild( $bad );
+function playform_import_legacy_posts( int $per_run = 10 ): void {
+	$home = (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_HOST );
+	$src  = (string) wp_parse_url( PLAYFORM_LEGACY_SOURCE, PHP_URL_HOST );
+	// v2 (9. nov. 2026): artiklerne skal følge vores skabelon (renset HTML, ingen gamle billeder). Første import kørte
+	// med v1 – slet de importerede og hent dem igen.
+	if ( get_option( 'playform_legacy_v' ) !== '5' && ! str_ends_with( $home, $src ) ) {
+		foreach ( get_posts( [ 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_pf_legacy_post' ] ) as $old_id ) { // phpcs:ignore
+			foreach ( get_attached_media( '', $old_id ) as $m ) {
+				wp_delete_attachment( $m->ID, true );
 			}
-			$html = '';
-			foreach ( $node->childNodes as $c ) {
-				$html .= $doc->saveHTML( $c );
-			}
-			$out['html'] = trim( $html );
-			break;
+			wp_delete_post( $old_id, true );
 		}
-	}
-	$out['html'] = preg_replace( '#\s(?:srcset|sizes|data-srcset|data-lazy-srcset)="[^"]*"#i', '', $out['html'] );
-	return $out;
-}
-
-/** Fjerner indlæg fra det gamle site, der ikke skal med (fx WordPress' tomme eksempelindlæg). */
-function playform_legacy_cleanup(): void {
-	// Version 2 (5. nov. 2026): billederne hentes nu direkte fra det gamle site. Artiklerne fra første import manglede
-	// billeder, så de slettes og hentes igen (ingen er redigeret endnu).
-	if ( (int) get_option( 'playform_legacy_v' ) < 2 ) {
-		foreach ( get_posts( [ 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 100, 'meta_key' => '_pf_legacy_post', 'meta_value' => 1, 'fields' => 'ids' ] ) as $pid ) { // phpcs:ignore
-			wp_delete_post( (int) $pid, true );
-		}
+		delete_option( 'playform_legacy_done' );
 		delete_option( 'playform_legacy_posts' );
-		update_option( 'playform_legacy_v', 2, false );
+		delete_option( 'playform_legacy_page' );
+		delete_option( 'playform_legacy_report' );
+		delete_transient( 'playform_legacy_lock' );
+		update_option( 'playform_legacy_v', '5', false ); // v3: titler uden HTML; v4: Uncode-koder; v5: uddrag uden koder
 	}
-	foreach ( get_posts( [ 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 20, 'meta_key' => '_pf_legacy_post', 'meta_value' => 1 ] ) as $p ) { // phpcs:ignore
-		// Fjernede købsguides uden produkter (ejerens valg 7. nov. 2026) – adresserne viderestilles i playform_legacy_redirects().
-		if ( in_array( $p->post_name, [ 'shelter', 'uv-telt-baby', 'parasol-firkantet', 'parasol-med-tilt', 'terrassevarmer' ], true ) ) {
-			wp_delete_post( $p->ID, true );
-			continue;
-		}
-		if ( str_contains( $p->post_content, 'Welcome to WordPress' ) ) {
-			wp_delete_post( $p->ID, true );
-		}
+	if ( get_option( 'playform_legacy_done' ) || str_ends_with( $home, $src ) || 'localhost' === $home ) {
+		return; // færdig, eller sitet ligger selv på techtime.dk (så ville vi hente fra os selv)
 	}
-}
-
-function playform_import_legacy_posts( int $limit = 3 ): void {
-	$file = get_template_directory() . '/content/legacy-posts.php';
-	$list = is_readable( $file ) ? (array) require $file : [];
-	$done = (array) get_option( 'playform_legacy_posts', [] );
-	$todo = array_filter( $list, static fn( $o, $slug ) => ! in_array( $done[ $slug ] ?? '', [ 'ok', 'sprunget over' ], true ) && ( (int) ( $done[ $slug . '#n' ] ?? 0 ) ) < 4, ARRAY_FILTER_USE_BOTH );
-	if ( ! $todo ) {
+	if ( get_transient( 'playform_legacy_lock' ) ) {
 		return;
 	}
+	set_transient( 'playform_legacy_lock', 1, 10 * MINUTE_IN_SECONDS );
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	@set_time_limit( 300 ); // phpcs:ignore
-	if ( count( $todo ) > $limit && ! wp_next_scheduled( 'playform_legacy_posts' ) ) {
-		wp_schedule_single_event( time() + 120, 'playform_legacy_posts' );
+
+	$file   = get_template_directory() . '/content/legacy-posts.php';
+	$manual = is_readable( $file ) ? (array) require $file : [];
+	$done   = (array) get_option( 'playform_legacy_posts', [] );
+	$report = (array) get_option( 'playform_legacy_report', [] );
+	$page   = max( 1, (int) get_option( 'playform_legacy_page', 1 ) );
+	$res    = wp_remote_get( PLAYFORM_LEGACY_SOURCE . '/wp-json/wp/v2/posts?per_page=' . $per_run . '&page=' . $page . '&orderby=date&order=asc&_embed=wp:featuredmedia', [ 'timeout' => 40 ] );
+	$code   = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+	$posts  = 200 === $code ? json_decode( wp_remote_retrieve_body( $res ), true ) : null;
+	if ( 400 === $code || ( 200 === $code && is_array( $posts ) && ! $posts ) ) {
+		update_option( 'playform_legacy_done', current_time( 'mysql' ), false ); // ingen flere sider
+		delete_transient( 'playform_legacy_lock' );
+		playform_article_images(); // Pexels-billederne til de flyttede artikler
+		return;
 	}
-	$author = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
-	foreach ( array_slice( $todo, 0, $limit, true ) as $slug => $opt ) {
-		$done[ $slug ]        = 'fejl';
-		$done[ $slug . '#n' ] = (int) ( $done[ $slug . '#n' ] ?? 0 ) + 1; // højst 4 forsøg
+	if ( ! is_array( $posts ) ) {
+		delete_transient( 'playform_legacy_lock' );
+		wp_schedule_single_event( time() + 15 * MINUTE_IN_SECONDS, 'playform_legacy_posts' ); // prøv igen senere
+		return;
+	}
+	$author   = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
+	$cutoff   = gmdate( 'Y-m-d H:i:s', strtotime( '-3 years' ) );
+	$aff      = playform_affiliate_hosts();
+	$up       = wp_upload_dir();
+	wp_mkdir_p( $up['basedir'] . '/playform/legacy-posts' );
+	foreach ( $posts as $p ) {
+		$slug = (string) ( $p['slug'] ?? '' );
+		if ( '' === $slug || 'ok' === ( $done[ $slug ] ?? '' ) ) {
+			continue;
+		}
+		$opt  = (array) ( $manual[ $slug ] ?? [] );
+		$html = (string) ( $p['content']['rendered'] ?? '' );
+		file_put_contents( $up['basedir'] . '/playform/legacy-posts/' . $slug . '.json', wp_json_encode( $p ) ); // phpcs:ignore
+
+		// Eksterne links: affiliate eller solgt?
+		$sold_hosts = [];
+		if ( preg_match_all( '#<a\s[^>]*href=["\']([^"\']+)["\']#i', $html, $m ) ) {
+			foreach ( $m[1] as $href ) {
+				$h = strtolower( (string) wp_parse_url( html_entity_decode( $href ), PHP_URL_HOST ) );
+				if ( '' === $h || str_ends_with( $h, $src ) ) {
+					continue;
+				}
+				$is_aff = false;
+				foreach ( $aff as $a ) {
+					if ( str_contains( $h, $a ) ) {
+						$is_aff = true;
+						break;
+					}
+				}
+				if ( ! $is_aff ) {
+					$sold_hosts[ $h ] = true;
+				}
+			}
+		}
+		$sponsored = array_key_exists( 'sponsored', $opt ) ? (bool) $opt['sponsored'] : (bool) $sold_hosts;
+		$date_gmt  = (string) ( $p['date_gmt'] ?? '' );
+		$report[ $slug ] = [ 'title' => trim( html_entity_decode( wp_strip_all_tags( (string) ( $p['title']['rendered'] ?? '' ) ), ENT_QUOTES, 'UTF-8' ) ), 'date' => (string) ( $p['date'] ?? '' ), 'sponsored' => $sponsored, 'links' => array_keys( $sold_hosts ) ];
+		if ( ! empty( $opt['skip'] ) || ( $date_gmt !== '' && $date_gmt < $cutoff && empty( $opt['keep'] ) ) ) {
+			$done[ $slug ] = 'sprunget over'; // over 3 år gammel: flyttes ikke (410) – ejerens valg 1. dec. 2026 for Techtime
+			continue;
+		}
+		if ( get_posts( [ 'name' => $slug, 'post_type' => [ 'post', 'page' ], 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] ) ) {
+			$done[ $slug ] = 'ok'; // findes allerede (fx en omskrevet købsguide på samme adresse)
+			continue;
+		}
+		$done[ $slug ] = 'fejl';
 		update_option( 'playform_legacy_posts', $done, false );
-		if ( get_posts( [ 'name' => $slug, 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] ) ) {
-			$done[ $slug ] = 'ok';
-			update_option( 'playform_legacy_posts', $done, false );
-			continue;
-		}
-		$raw = playform_legacy_fetch( PLAYFORM_LEGACY_SOURCE . '/' . $slug . '/' );
-		$p   = playform_legacy_parse( $raw );
-		if ( str_contains( $p['html'], 'Welcome to WordPress' ) ) { // WordPress' tomme eksempelindlæg
-			$done[ $slug ] = 'sprunget over';
-			update_option( 'playform_legacy_posts', $done, false );
-			continue;
-		}
-		if ( $p['html'] === '' || $p['title'] === '' ) {
-			continue;
-		}
-		$up = wp_upload_dir();
-		wp_mkdir_p( $up['basedir'] . '/playform/legacy-posts' );
-		file_put_contents( $up['basedir'] . '/playform/legacy-posts/' . $slug . '.html', $raw ); // phpcs:ignore
-		file_put_contents( $up['basedir'] . '/playform/legacy-posts/' . $slug . '.json', wp_json_encode( array_diff_key( $p, [ 'html' => 1 ] ) + [ 'chars' => strlen( $p['html'] ) ] ) ); // phpcs:ignore
-		$ts = $p['date'] ? strtotime( $p['date'] ) : false;
-		if ( empty( $opt['keep'] ) && $ts && $ts < strtotime( '2023-01-01' ) && preg_grep( '/sponsor|annonce/', $p['cats'] ) ) {
-			$done[ $slug ] = 'sprunget over'; // linkbuilding fra før 2023
-			update_option( 'playform_legacy_posts', $done, false );
-			continue;
-		}
-		$cat_name = ! empty( $opt['hidden'] ) ? 'Annonce' : ( $opt['cat'] ?? 'Viden' );
+
+		$html     = preg_replace( '/\[\/?(vc_|uncode_|et_pb_|fusion_|su_)[^\]]*\]/', '', $html ); // sidebyggernes koder (Uncode/WPBakery m.fl.)
+		$html     = preg_replace( '#<p>\s*</p>\s*#', '', $html );
+		$cat_name = ! empty( $opt['hidden'] ) ? 'Annonce' : 'Viden';
 		$cat      = term_exists( $cat_name, 'category' ) ?: wp_insert_term( $cat_name, 'category' );
-		$date     = $ts ? wp_date( 'Y-m-d H:i:s', $ts ) : current_time( 'mysql' );
 		$id       = wp_insert_post(
 			[
 				'post_type'     => 'post',
 				'post_status'   => 'publish',
 				'post_name'     => $slug,
-				'post_title'    => html_entity_decode( $p['title'], ENT_QUOTES, 'UTF-8' ),
-				'post_excerpt'  => html_entity_decode( $p['excerpt'], ENT_QUOTES, 'UTF-8' ),
-				'post_content'  => $p['html'],
-				'post_date'     => $date,
-				'post_date_gmt' => get_gmt_from_date( $date ),
+				'post_title'    => $report[ $slug ]['title'],
+				'post_excerpt'  => ( mb_strlen( $ex = trim( (string) preg_replace( [ '/\[\/?[a-z][a-z0-9_]*[^\]]*\]/i', '/\s*\[(…|&hellip;|\.\.\.)\]\s*$/u' ], '', html_entity_decode( wp_strip_all_tags( (string) ( $p['excerpt']['rendered'] ?? '' ) ), ENT_QUOTES, 'UTF-8' ) ) ) ) >= 60 ? $ex : '' ), // uden sidebyggerkoder og "[…]"; for kort = WordPress laver selv et uddrag af teksten
+				'post_content'  => '',
+				'post_date'     => (string) $p['date'],
+				'post_date_gmt' => $date_gmt,
 				'post_category' => is_wp_error( $cat ) ? [] : [ (int) ( is_array( $cat ) ? $cat['term_id'] : $cat ) ],
 				'post_author'   => $author ? (int) $author[0] : 1,
 			],
@@ -1053,37 +1027,95 @@ function playform_import_legacy_posts( int $limit = 3 ): void {
 			continue;
 		}
 		update_post_meta( $id, '_pf_legacy_post', 1 );
-		// Billeder i teksten hentes til vores egen server (ingen kald til tredjepart fra den offentlige side).
-		if ( preg_match_all( '#(?<=src=")https?://(?:www\.)?outdoorland\.dk/[^"]+#i', $p['html'], $mm ) ) {
-			$html = $p['html'];
-			foreach ( array_unique( $mm[0] ) as $remote ) {
-				$tmp = playform_legacy_download( $remote );
-				$att = is_wp_error( $tmp ) ? $tmp : media_handle_sideload( [ 'name' => basename( (string) wp_parse_url( $remote, PHP_URL_PATH ) ), 'tmp_name' => $tmp ], $id );
-				$html = is_wp_error( $att ) ? preg_replace( '#<img[^>]+' . preg_quote( $remote, '#' ) . '[^>]*>#', '', $html ) : str_replace( $remote, (string) wp_get_attachment_url( $att ), $html );
-			}
-			wp_update_post( [ 'ID' => $id, 'post_content' => $html ] );
+		if ( $sponsored ) {
+			update_post_meta( $id, '_pf_sponsored', 1 ); // mærket "Annonce"
 		}
 		if ( ! empty( $opt['hidden'] ) ) {
 			update_post_meta( $id, '_pf_hidden', 1 );
 			delete_transient( 'playform_hidden_posts' );
 		}
-		// 'image' => false: det gamle udvalgte billede passer ikke til artiklen (fx samme billede på flere sider) – så
-		// sætter playform_article_images() et billede fra Pexels i stedet.
-		if ( $p['image'] && false !== ( $opt['image'] ?? true ) ) {
-			$tmp = playform_legacy_download( $p['image'] );
-			if ( ! is_wp_error( $tmp ) ) {
-				$att = media_handle_sideload( [ 'name' => basename( (string) wp_parse_url( $p['image'], PHP_URL_PATH ) ), 'tmp_name' => $tmp ], $id );
-				if ( ! is_wp_error( $att ) ) {
-					set_post_thumbnail( $id, $att );
-					update_post_meta( $id, '_pf_legacy_img', $p['image'] ); // playform_article_images() lader det være
-				}
-			}
-		}
+		// Vores skabelon, ikke den gamle: rens HTML'en (ingen gamle klasser, kolonner, indholdsfortegnelser og billeder).
+		// Tekst og links bevares ordret – også i solgte artikler. Artikelbilledet kommer fra assets/img/articles/<slug>.jpg
+		// (Pexels, playform_article_images()) – ejeren 9. nov. 2026: "du må godt udskifte pics, men links skal stadig være der".
+		wp_update_post( [ 'ID' => $id, 'post_content' => playform_clean_legacy_html( $html ) ] );
+		// Senest opdateret som på det gamle site (wp_insert_post sætter altid "nu").
+		global $wpdb;
+		$wpdb->update( $wpdb->posts, [ 'post_modified' => (string) ( $p['modified'] ?? $p['date'] ), 'post_modified_gmt' => (string) ( $p['modified_gmt'] ?? $date_gmt ) ], [ 'ID' => $id ] );
+		clean_post_cache( $id );
 		$done[ $slug ] = 'ok';
 		update_option( 'playform_legacy_posts', $done, false );
 	}
+	update_option( 'playform_legacy_posts', $done, false );
+	update_option( 'playform_legacy_report', $report, false );
+	update_option( 'playform_legacy_page', $page + 1, false );
+	delete_transient( 'playform_legacy_lock' );
+	wp_schedule_single_event( time() + 60, 'playform_legacy_posts' ); // næste side om et minut
 }
 add_action( 'playform_legacy_posts', static fn() => playform_import_legacy_posts() );
+
+/**
+ * Renser HTML fra det gamle site, så artiklen ligner resten af vores artikler: kun overskrifter, afsnit, lister,
+ * citater, tabeller, fed/kursiv og links. Klasser, style, kolonner/kort (Bootstrap), indholdsfortegnelser (nav),
+ * billeder, iframes og scripts fjernes. Links bevares med href, rel og target (solgte links må ikke ændres).
+ */
+function playform_clean_legacy_html( string $html ): string {
+	if ( trim( $html ) === '' || ! class_exists( 'DOMDocument' ) ) {
+		return $html;
+	}
+	$doc = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$doc->loadHTML( '<?xml encoding="utf-8"?><div id="pf-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+	libxml_clear_errors();
+	$xp   = new DOMXPath( $doc );
+	$drop = [ 'script', 'style', 'noscript', 'iframe', 'img', 'picture', 'figure', 'svg', 'nav', 'form', 'button', 'input', 'video', 'audio', 'source' ];
+	foreach ( $drop as $tag ) {
+		foreach ( iterator_to_array( $doc->getElementsByTagName( $tag ) ) as $n ) {
+			$n->parentNode->removeChild( $n );
+		}
+	}
+	$keep_tags  = [ 'h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'a', 'strong', 'b', 'em', 'i', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br' ];
+	$keep_attrs = [ 'a' => [ 'href', 'rel', 'target' ], 'th' => [ 'colspan', 'rowspan' ], 'td' => [ 'colspan', 'rowspan' ] ];
+	$root       = $doc->getElementById( 'pf-root' );
+	// Bagfra, så børn behandles før forældre.
+	$all = iterator_to_array( $xp->query( './/*', $root ) );
+	foreach ( array_reverse( $all ) as $el ) {
+		$tag = strtolower( $el->nodeName );
+		if ( 'h1' === $tag ) { // titlen står allerede i vores skabelon
+			$el->parentNode->removeChild( $el );
+			continue;
+		}
+		if ( in_array( $tag, [ 'h5', 'h6' ], true ) ) {
+			$new = $doc->createElement( 'h4' );
+			while ( $el->firstChild ) {
+				$new->appendChild( $el->firstChild );
+			}
+			$el->parentNode->replaceChild( $new, $el );
+			continue;
+		}
+		if ( ! in_array( $tag, $keep_tags, true ) ) { // div, span, section, figure-rester …: pak ud
+			while ( $el->firstChild ) {
+				$el->parentNode->insertBefore( $el->firstChild, $el );
+			}
+			$el->parentNode->removeChild( $el );
+			continue;
+		}
+		foreach ( iterator_to_array( $el->attributes ) as $attr ) {
+			if ( ! in_array( $attr->name, $keep_attrs[ $tag ] ?? [], true ) ) {
+				$el->removeAttribute( $attr->name );
+			}
+		}
+	}
+	$out = '';
+	foreach ( iterator_to_array( $root->childNodes ) as $n ) {
+		$out .= $doc->saveHTML( $n );
+	}
+	// Løs tekst (fra udpakkede div'er) i egne afsnit, tomme afsnit og overflødige linjeskift væk.
+	$out = preg_replace( '#<p>(\s|&nbsp;|\x{00a0}|<br\s*/?>)*</p>#u', '', $out );
+	$out = preg_replace( '#<(strong|b|em|i)>\s*</\1>#', '', $out );
+	$out = wpautop( trim( (string) $out ) );
+	$out = preg_replace( '#<p>(\s|&nbsp;|<br\s*/?>)*</p>\s*#u', '', $out );
+	return trim( (string) $out );
+}
 
 add_action(
 	'playform_reclassify',
