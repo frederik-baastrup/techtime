@@ -72,7 +72,7 @@ final class Config {
 
 	/** Proshops forbrugerkategorier. Alt andet (toner, kabler, server, værktøj, legetøj, bøger …) kommer ikke med. */
 	private static function proshop_map(): array {
-		$cats = [ 'Hovedtelefonerheadset2', 'Baerbare Fest Hoejtalere', 'HiFi hoejtaler', 'Pladespiller', 'DAB netvaerks og clockradio', 'Mikrofon',
+		$cats = [ 'Hovedtelefonerheadset2', 'Baerbare Fest Hoejtalere', 'HiFi hoejtaler', 'Hjemmebio', 'Forstaerker', 'HiFi AV ReceiverAmplifier', 'Pladespiller', 'DAB netvaerks og clockradio', 'Mikrofon',
 			'Fladskaerms TV', 'Projektor', 'Projektorlaerred',
 			'Baerbar', 'Stationaer PC Mac', 'Stationaer Mini PC Barebone', 'Stationaer All In One', 'Skaerm', 'Tastatur', 'Mus', 'Webcam', 'Dockingstation', 'Harddisk Ekstern', 'NAS Server', 'Grafikkort',
 			'Spillekonsol', 'Controller', 'Gamer Stol', 'VR', 'Spil tilbehoer',
