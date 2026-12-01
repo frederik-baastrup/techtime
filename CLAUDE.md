@@ -11,6 +11,7 @@ Alt, der er særligt for nichen, ligger i `wp-content/plugins/playform-feeds/src
 ## Det særlige for Techtime
 
 - Techtime.dk var et af ejerens PBN-sites på hans SSD Nodes-VPS. Det genopbygges på SiteGround; domænet kobles på senere. Hvad der skal ske med de gamle artikler (med links til søstersitesne), er ikke besluttet – `content/legacy-posts.php` er tom.
+- Købsguidernes EAN'er kommer altid med, også under 500 kr (`Config::guide_eans()`, `Importer::in_guide()`, som Myappeal).
 - **Mindstepris 500 kr** (`Config::min_price()`, ejerens valg 1. dec. 2026): kabler, covers og småtilbehør holdes ude, så CPU og database holder. Tilbud under 500 kr tæller stadig med. `create_out_of_stock()` = false.
 - Kategorier (rækkefølgen betyder noget – gaming før lyd, så gaming-headsets lander under Gaming; smart home før foto, så overvågningskameraer ikke bliver kameraer): `gaming`, `lyd`, `tv-projektor`, `computer`, `mobil-tablet`, `smart-home`, `foto-drone`, `netvaerk` – med mange long-tail-underkategorier (fx `in-ear`, `noise-cancelling`, `55-tommer-tv`, `oled-tv`, `macbook`, `brugte-computere`, `iphone`, `mesh-wifi`).
 - Udelukket: forbrugsvarer (toner, blæk, papir), erhverv/server/infrastruktur, scene/DJ/lys, tilbehør (covers, kabler, opladere, beslag, hukommelseskort), og alt uden for nichen fra de brede butikker. Pulsure og sportsure hører til Fitbase, køkkenapparater til Kitzhen, hårstylere til Myappeal.
@@ -20,7 +21,7 @@ Alt, der er særligt for nichen, ligger i `wp-content/plugins/playform-feeds/src
 - Menuikoner: headphones, tv, laptop, gamepad, phone, smarthome, camera, wifi (`playform_icon()` i `inc/helpers.php`).
 - Kategoribilleder fra Pexels (`cat-<slug>.jpg` 1600×1100, `-800`, `th-` 240×240): lyd 7241444, tv-projektor 1827054, computer 7888648, gaming 5961235, mobil-tablet 377718, smart-home 36326800, foto-drone 17721107, netvaerk 29711663. Underkategorier bruger forælderens billede.
 - Kategoritekster til alle 67 kategorier (min. 690 ord, `content/category-texts.php`, 1. dec. 2026).
-- Købsguides mangler (dec. 2026). Guides skrives efter prisgruppe/brug ("bedste høretelefoner under 1000 kr"), så de ikke forældes med hver ny model.
+- 38 købsguides (1. dec. 2026, `content/best/`), alle "vores vurdering". Guides skrives efter prisgruppe/brug ("bedste høretelefoner under 1000 kr"), så de ikke forældes med hver ny model.
 - Søgemaskiner er slået fra på det midlertidige domæne (`playform_launch()`).
 
 ## Vigtige regler

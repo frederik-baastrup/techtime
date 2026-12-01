@@ -353,14 +353,26 @@ final class Importer {
 	public static function too_cheap( array $offer ): bool {
 		$min = method_exists( Config::class, 'min_price' ) ? (float) Config::min_price() : 0.0;
 		$p   = (float) ( $offer['price'] ?? 0 );
+		if ( self::in_guide( $offer ) ) {
+			return false;
+		}
 		return $min > 0 && $p > 0 && $p < $min && ! ( (float) ( $offer['list_price'] ?? 0 ) > $p );
+	}
+
+	/** Købsguidernes varer kommer altid med, også under mindsteprisen (som Myappeal, Techtime 1. dec. 2026). */
+	public static function in_guide( array $offer ): bool {
+		if ( ! method_exists( Config::class, 'guide_eans' ) ) {
+			return false;
+		}
+		$g = Config::guide_eans();
+		return null !== $g && isset( $g[ ltrim( (string) ( $offer['ean'] ?? '' ), '0' ) ] );
 	}
 
 	/** Kategori-minimumspris (Config::category_min_price()): billigere varer udelukkes, medmindre de er på tilbud. */
 	public static function cat_min( string $cat, array $offer ): string {
 		$mins = method_exists( Config::class, 'category_min_price' ) ? Config::category_min_price() : [];
 		$p    = (float) ( $offer['price'] ?? 0 );
-		if ( isset( $mins[ $cat ] ) && $p > 0 && $p < (float) $mins[ $cat ] && ! ( (float) ( $offer['list_price'] ?? 0 ) > $p ) ) {
+		if ( isset( $mins[ $cat ] ) && ! self::in_guide( $offer ) && $p > 0 && $p < (float) $mins[ $cat ] && ! ( (float) ( $offer['list_price'] ?? 0 ) > $p ) ) {
 			return 'exclude';
 		}
 		return $cat;
@@ -369,12 +381,12 @@ final class Importer {
 	public static function reclassify(): array {
 		global $wpdb;
 		$t       = Offers::table();
-		$rows    = $wpdb->get_results( "SELECT id, product_id, shop, name, brand, shop_category, price, list_price, category FROM $t", ARRAY_A );
+		$rows    = $wpdb->get_results( "SELECT id, product_id, shop, name, brand, shop_category, price, list_price, ean, category FROM $t", ARRAY_A );
 		$changed = [];
 		$moves   = [];
 		$shops   = Config::shops();
 		foreach ( $rows as $r ) {
-			$offer = [ 'shop' => (string) $r['shop'], 'name' => (string) $r['name'], 'brand' => (string) $r['brand'], 'shop_category' => (string) $r['shop_category'], 'price' => (float) $r['price'] ];
+			$offer = [ 'shop' => (string) $r['shop'], 'name' => (string) $r['name'], 'brand' => (string) $r['brand'], 'shop_category' => (string) $r['shop_category'], 'price' => (float) $r['price'], 'ean' => (string) $r['ean'] ];
 			// Butikker, der er fjernet fra Config (fx Proshop 21. nov. 2026), ryddes også væk.
 			$cat   = ( ! isset( $shops[ $r['shop'] ] ) || self::too_cheap( $offer + [ 'list_price' => (float) $r['list_price'] ] ) ) ? 'exclude' : self::cat_min( Classifier::classify( $offer ), $offer + [ 'list_price' => (float) $r['list_price'] ] );
 			if ( $cat === $r['category'] ) {

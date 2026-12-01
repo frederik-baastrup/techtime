@@ -190,6 +190,25 @@ final class Config {
 		return [ 'sonos' => 'lyd', 'bose' => 'lyd', 'jabra' => 'lyd', 'sennheiser' => 'lyd', 'bang & olufsen' => 'lyd', 'b&o' => 'lyd', 'marshall' => 'lyd', 'jbl' => 'lyd', 'kreafunk' => 'lyd', 'pro-ject' => 'lyd', 'dali' => 'lyd', 'audio pro' => 'lyd', 'dji' => 'foto-drone', 'gopro' => 'foto-drone', 'roborock' => 'smart-home', 'ecovacs' => 'smart-home', 'philips hue' => 'smart-home' ];
 	}
 
+	/** EAN'er fra købsguiderne (content/best/*.php): de kommer altid med, også under mindsteprisen (Importer::too_cheap()). */
+	public static function guide_eans(): ?array {
+		static $eans = null;
+		if ( null === $eans ) {
+			$eans = [];
+			foreach ( glob( WP_CONTENT_DIR . '/themes/playform/content/best/*.php' ) ?: [] as $f ) {
+				if ( preg_match_all( "~'eans?'\s*=>\s*(?:\[([^\]]*)\]|'(\d{8,14})')~", (string) file_get_contents( $f ), $m, PREG_SET_ORDER ) ) {
+					foreach ( $m as $x ) {
+						preg_match_all( '~\d{8,14}~', ( $x[1] ?? '' ) . ' ' . ( $x[2] ?? '' ), $d );
+						foreach ( $d[0] as $e ) {
+							$eans[ ltrim( $e, '0' ) ] = true;
+						}
+					}
+				}
+			}
+		}
+		return $eans;
+	}
+
 	/** Varer under denne pris kommer ikke med, medmindre de er på tilbud (ejerens valg 1. dec. 2026: elektronik fra 500 kr). */
 	public static function min_price(): float {
 		return 500;
