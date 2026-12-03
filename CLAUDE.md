@@ -10,7 +10,8 @@ Alt, der er særligt for nichen, ligger i `wp-content/plugins/playform-feeds/src
 
 ## Det særlige for Techtime
 
-- Techtime.dk var et af ejerens PBN-sites på hans SSD Nodes-VPS. Det genopbygges på SiteGround; domænet kobles på senere. Hvad der skal ske med de gamle artikler (med links til søstersitesne), er ikke besluttet – `content/legacy-posts.php` er tom.
+- Techtime.dk var et af ejerens PBN-sites på hans SSD Nodes-VPS. Live på SiteGround fra 3. dec. 2026: domænet er flyttet til Simply.com (registrar), navneservere ns1/ns2.siteground.net (DNS-zonen ligger hos SiteGround; Simplys zone bruges ikke). Search Console: domæneejendom techtime.dk (TXT i SiteGrounds DNS), sitemap /wp-sitemap.xml indsendt 3. dec. 2026.
+- De 13 artikler under 3 år fra det gamle techtime.dk er flyttet 1:1 (samme adresse, titel, tekst og links; Annonce), via `playform_import_legacy_posts()` (REST API, som Myappeal). Ældre artikler svarer 410.
 - Købsguidernes EAN'er kommer altid med, også under 500 kr (`Config::guide_eans()`, `Importer::in_guide()`, som Myappeal).
 - **Mindstepris 500 kr** (`Config::min_price()`, ejerens valg 1. dec. 2026): kabler, covers og småtilbehør holdes ude, så CPU og database holder. Tilbud under 500 kr tæller stadig med. `create_out_of_stock()` = false.
 - Kategorier (rækkefølgen betyder noget – gaming før lyd, så gaming-headsets lander under Gaming; smart home før foto, så overvågningskameraer ikke bliver kameraer): `gaming`, `lyd`, `tv-projektor`, `computer`, `mobil-tablet`, `smart-home`, `foto-drone`, `netvaerk` – med mange long-tail-underkategorier (fx `in-ear`, `noise-cancelling`, `55-tommer-tv`, `oled-tv`, `macbook`, `brugte-computere`, `iphone`, `mesh-wifi`).
@@ -30,11 +31,11 @@ Samme som Kitzhen og Fitbase: butikkernes egne tilbud (højst 14 dage), AI må a
 
 ## Udrulning
 
-Hvert push til `main` udrulles via GitHub Actions (FTPS) til SiteGround: `frederikb18.sg-host.com/public_html`. Secrets `FTP_SERVER` (ftp.frederikb18.sg-host.com), `FTP_USERNAME` (frederik@frederikb18.sg-host.com), `FTP_PASSWORD`. Når domænet skiftes til techtime.dk, finder udrulningen selv mappen og FTP-kontoen.
+Hvert push til `main` udrulles via GitHub Actions (FTPS) til SiteGround: `techtime.dk/public_html` (før frederikb18.sg-host.com). Secrets `FTP_SERVER` (ftp.frederikb18.sg-host.com), `FTP_USERNAME` (frederik@frederikb18.sg-host.com), `FTP_PASSWORD`. Når domænet skiftes til techtime.dk, finder udrulningen selv mappen og FTP-kontoen.
 
 Cronjobs på SiteGround:
 
 ```
-30 5 * * *   cd /home/customer/www/frederikb18.sg-host.com/public_html && wp playform import --quiet
-*/5 * * * *  cd /home/customer/www/frederikb18.sg-host.com/public_html && wp cron event run --due-now --quiet
+40 5 * * *   cd /home/customer/www/techtime.dk/public_html && wp playform import --quiet
+*/5 * * * *  cd /home/customer/www/techtime.dk/public_html && wp cron event run --due-now --quiet
 ```
