@@ -92,8 +92,8 @@ final class Config {
 		return [
 			'gaming'        => [ 'name' => 'Gaming', 'match' => 'playstation|\\bps5\\b|xbox|nintendo|switch 2|steam deck|spillekonsol|konsol\\b|controller|gamepad|joystick|racerrat|racing ?wheel|gaming ?(headset|stol|chair|mus|mouse|tastatur|keyboard|skærm|monitor|bærbar|laptop|pc)|gamerstol|gamer ?stol|\\bvr\\b|meta quest|virtual reality|grafikkort|geforce|radeon', 'not' => 'spil til|\\bspil\\b(?!.*konsol)|cover|etui|taske|stand\\b|ladestation(?!.*controller)|skin\\b|sticker|kabel' ],
 			'lyd'           => [ 'name' => 'Lyd', 'match' => 'høretelefon|hovedtelefon|headphone|earbuds?|earphones?|in-?ear|over-?ear|on-?ear|airpods|true wireless|højttaler|hoejtaler|speaker|soundbar|subwoofer|pladespiller|turntable|forstærker|amplifier|receiver|dac\\b|streamer|hifi|hi-fi|dab|radio\\b|clockradio|stereoanlæg|mikrofon|microphone', 'not' => 'kabel|cable|stik\\b|standere?|stander|beslag|vægbeslag|holder|ophæng|pude|ørepude|ear ?pads?|tonearm|headshell|nål\\b|pickup|slipmat|motorophæng|rengøring|bilradio|walkie|babyalarm|høreværn|sikkerhed' ],
-			'tv-projektor'  => [ 'name' => 'TV & projektor', 'match' => '\\btv\\b|fladskærm|oled|qled|smart ?tv|google tv|android tv|projektor|projector|projektorlærred|lærred|streamingboks|chromecast|apple tv|fire tv', 'not' => 'beslag|vægbeslag|holder|stander|kabel|fjernbetjening|tv-?bord|tv-?møbel|antenne|lampe|pære' ],
-			'computer'      => [ 'name' => 'Computer', 'match' => 'bærbar|laptop|notebook|macbook|chromebook|thinkpad|elitebook|surface|stationær|desktop|all-?in-?one|mini ?pc|imac|mac mini|skærm\\b|monitor|computerskærm|tastatur|keyboard|\\bmus\\b|mouse|webcam|dockingstation|docking station|ekstern harddisk|external (hdd|ssd)|portable ssd|\\bnas\\b', 'not' => 'taske|sleeve|cover|etui|oplader|adapter|batteri|kabel|skærmfilter|skærmbeskytter|beskyttelsesglas|rengøring|musemåtte|håndledsstøtte|skærmholder|monitorarm|beslag|toner|blæk|pc reparation|office|software' ],
+			'tv-projektor'  => [ 'name' => 'TV & projektor', 'match' => '\\btv\\b|fladskærm|smart ?tv|google tv|android tv|projektor|projector|projektorlærred|lærred|streamingboks|chromecast|apple tv|fire tv', 'not' => 'beslag|vægbeslag|holder|stander|kabel|fjernbetjening|tv-?bord|tv-?møbel|antenne|lampe|pære' ],
+			'computer'      => [ 'name' => 'Computer', 'match' => '^\\d{2}([.,]\\d)?\\s?("|”|″|&quot;)\\s|bærbar|laptop|notebook|macbook|chromebook|thinkpad|elitebook|surface|stationær|desktop|all-?in-?one|mini ?pc|imac|mac mini|skærm\\b|monitor|computerskærm|tastatur|keyboard|\\bmus\\b|mouse|webcam|dockingstation|docking station|ekstern harddisk|external (hdd|ssd)|portable ssd|\\bnas\\b', 'not' => 'taske|sleeve|cover|etui|oplader|adapter|batteri|kabel|skærmfilter|skærmbeskytter|beskyttelsesglas|rengøring|musemåtte|håndledsstøtte|skærmholder|monitorarm|beslag|toner|blæk|pc reparation|office|software' ],
 			'mobil-tablet'  => [ 'name' => 'Mobil & tablet', 'match' => 'iphone|samsung galaxy|smartphone|mobiltelefon|\\bpixel \\d|oneplus|xiaomi|motorola|ipad|tablet|galaxy tab|e-?bogslæser|kindle|kobo|smartwatch|apple watch|galaxy watch|smartur|powerbank', 'not' => 'cover|etui|case\\b|skærmbeskytter|beskyttelsesglas|panserglas|holder|rem\\b|strap|armbånd|oplader(?!.*powerbank)|kabel|adapter|stylus|pen\\b|tastatur til|sportsur|pulsur|løbeur|cykelcomputer' ],
 			'smart-home'    => [ 'name' => 'Smart home', 'match' => 'robotstøvsuger|robot ?vacuum|robotmoppe|smart home|smarthome|\\bhue\\b|smart ?(pære|lampe|stik|plug|lås|lock|termostat)|zigbee|matter|videodørklokke|video ?doorbell|dørklokke|overvågningskamera|netværkskamera|ip-?kamera|sikkerhedskamera|security camera|surveillance|udendørs ?kamera|indendørs ?kamera|wi-?fi[- ]?kamera|pan[/-]?tilt|\\bptz\\b|\\barlo\\b|\\beufy|tapo c\\d|unifi (camera|protect)|doorbell camera|babyalarm med video|google nest|amazon echo|homepod|smart ?display', 'not' => 'reservedel|filter|børste|sidebørste|støvpose|moppeklud|rampe|batteri til|kabel|beslag|monteringskit|hukommelseskort|sd-?kort' ],
 			'foto-drone'    => [ 'name' => 'Foto & drone', 'match' => 'kamera\\b|camera\\b|spejlrefleks|systemkamera|mirrorless|kompaktkamera|instant ?kamera|instax|polaroid|objektiv|\\blens\\b|actionkamera|action cam|gopro|insta360|osmo|gimbal|drone|\\bdji\\b|quadcopter', 'not' => 'taske|bag\\b|rem\\b|strap|filter|objektivdæksel|batteri|lader|oplader|kabel|stativ(?!.*gimbal)|hukommelseskort|sd-?kort|propel|reservedel|landing gear|skærmbeskytter|bilkamera|dashcam|webcam|vildtkamera|wildlife|trail ?cam|overvågning|netværkskamera|surveillance|udendørs|indendørs|wi-?fi|pan[/-]?tilt|\\bptz\\b|arlo|eufy|tapo|unifi|doorbell' ],
@@ -108,7 +108,7 @@ final class Config {
 	public static function subcategories(): array {
 		return [
 			'lyd' => [
-				'hoeretelefoner'      => [ 'name' => 'Høretelefoner', 'match' => 'høretelefon|hovedtelefon|headphone|earbuds?|earphones?|in-?ear|over-?ear|on-?ear|airpods' ],
+				'hoeretelefoner'      => [ 'name' => 'Høretelefoner', 'match' => 'høretelefon|hovedtelefon|headphone|earbuds?|earphones?|in-?ear|over-?ear|on-?ear|airpods', 'not' => 'forstærker|forst\\b|amplifier|\\bamp\\b|\\bdac\\b|discman|cd-?afspiller|stander|stand\\b' ],
 				'traadloese-hoeretelefoner' => [ 'name' => 'Trådløse høretelefoner', 'match' => '^(?=.*(høretelefon|hovedtelefon|headphone|earbuds?|in-?ear|over-?ear|airpods)).*(trådløs|wireless|bluetooth|\\btws\\b|airpods)' ],
 				'in-ear'              => [ 'name' => 'In-ear høretelefoner', 'match' => 'in-?ear|earbuds?|true wireless|airpods(?! max)|\\btws\\b' ],
 				'over-ear'            => [ 'name' => 'Over-ear høretelefoner', 'match' => 'over-?ear|around-?ear|airpods max|on-?ear' ],
@@ -123,7 +123,7 @@ final class Config {
 				'mikrofoner'          => [ 'name' => 'Mikrofoner', 'match' => 'mikrofon|microphone' ],
 			],
 			'tv-projektor' => [
-				'tv'                  => [ 'name' => 'TV', 'match' => '\\btv\\b|fladskærm|oled|qled|smart ?tv', 'not' => 'projektor|streamingboks|chromecast|apple tv|fire tv' ],
+				'tv'                  => [ 'name' => 'TV', 'match' => '\\btv\\b|fladskærm|smart ?tv', 'not' => 'projektor|streamingboks|chromecast|apple tv|fire tv' ],
 				'oled-tv'             => [ 'name' => 'OLED TV', 'match' => '^(?=.*\\btv\\b|.*fladskærm).*oled' ],
 				'55-tommer-tv'        => [ 'name' => '55" TV', 'match' => '^(?=.*(\\btv\\b|fladskærm)).*\\b55\\s?("|”|tommer|inch|\\b)' ],
 				'65-tommer-tv'        => [ 'name' => '65" TV', 'match' => '^(?=.*(\\btv\\b|fladskærm)).*\\b65\\s?("|”|tommer|inch|\\b)' ],
@@ -136,7 +136,7 @@ final class Config {
 				'macbook'             => [ 'name' => 'MacBook', 'match' => 'macbook' ],
 				'brugte-computere'    => [ 'name' => 'Brugte computere', 'match' => 'brugt|refurb|renoveret|grade [abc]\\b' ],
 				'stationaere'         => [ 'name' => 'Stationære computere', 'match' => 'stationær|desktop|all-?in-?one|mini ?pc|imac|mac mini|tower' ],
-				'skaerme'             => [ 'name' => 'Skærme', 'match' => 'skærm\\b|monitor|computerskærm' ],
+				'skaerme'             => [ 'name' => 'Skærme', 'match' => '^\\d{2}([.,]\\d)?\\s?("|”|″|&quot;)\\s|skærm\\b|monitor|computerskærm', 'not' => '\\btv\\b|fladskærm|bærbar|laptop|notebook' ],
 				'tastaturer'          => [ 'name' => 'Tastaturer', 'match' => 'tastatur|keyboard' ],
 				'mus'                 => [ 'name' => 'Mus', 'match' => '\\bmus\\b|mouse' ],
 				'webcams'             => [ 'name' => 'Webcams', 'match' => 'webcam' ],
@@ -239,7 +239,7 @@ final class Config {
 
 	/** Butikskategorier, hvor kun vores egne regler må afgøre placeringen (de siger intet om produktet). */
 	public static function meaningless_shop_categories(): array {
-		return [ 'brands', 'mærker', 'tilbud', 'udsalg', 'nyheder', 'gaveideer', 'gaver', 'alle produkter', 'black friday', 'black month', 'diverse', 'kampagner', 'restsalg', 'outlet', 'julegaveideer', 'elektronik', 'andet', 'none' ];
+		return [ 'brands', 'mærker', 'tilbud', 'udsalg', 'nyheder', 'gaveideer', 'gaver', 'alle produkter', 'black friday', 'black month', 'diverse', 'kampagner', 'restsalg', 'outlet', 'julegaveideer', 'elektronik', 'andet', 'none', 'hovedtelefoner' ]; // MaxiPRO sætter 'Hovedtelefoner' på alt (også fotopapir);
 	}
 
 	/** Maskinkategorier, hvor tilbehør i stedet skal til 'accessory_target'. Techtime bruger det ikke. */
