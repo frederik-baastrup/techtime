@@ -223,7 +223,7 @@ function playform_launch(): void {
 	// blive slået til igen af WooCommerce' opsætning. Den skal altid være slået fra.
 	update_option( 'woocommerce_coming_soon', 'no' );
 	update_option( 'woocommerce_store_pages_only', 'no' );
-	// Søgemaskiner må kun komme, når sitet ligger på sit rigtige domæne (ikke på SiteGrounds midlertidige adresse).
+	// Søgemaskiner må kun komme, når sitet ligger på sit rigtige domæne (techtime.dk fra 3. dec. 2026) (ikke på SiteGrounds midlertidige adresse).
 	// SiteGround kan selv have skiftet WordPress-adressen ved domæneskiftet, så det tjekkes hver gang.
 	$home = (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_HOST );
 	$want = str_ends_with( $home, '.sg-host.com' ) || 'localhost' === $home ? '0' : '1';
