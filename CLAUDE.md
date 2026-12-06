@@ -40,4 +40,4 @@ Cronjobs på SiteGround:
 */5 * * * *  cd /home/customer/www/techtime.dk/public_html && wp cron event run --due-now --quiet
 ```
 
-**Købsguides (ejerens ønske 6. dec. 2026):** 3–7 modeller pr. guide, afhængigt af hvad der giver mening for emnet. Titlen gentager ikke "bedste" (`playform_guide_subtitle()`: "Bedste X: Vores top N").
+**Købsguides (ejerens ønske 6. dec. 2026):** 3–7 modeller pr. guide, afhængigt af hvad der giver mening for emnet. Titlen gentager ikke søgeordet (`playform_guide_subtitle()`: "Bedste knivblok: Vores bud på de 5 bedste", ikke "… bedste knivblokke").
