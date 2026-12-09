@@ -9,7 +9,7 @@
 	if (!C || !C.src || !cat) return;
 	var T = C.t, I = C.icons, data = null, loading = null;
 	// Item-felter (samme rækkefølge som playform_catalog_json_data)
-	var ID = 0, URL = 1, NAME = 2, BRAND = 3, IMG = 4, PRICE = 5, KR = 6, WAS = 7, WSRC = 8, SALE = 9, FOLD = 10, STOCK = 11, SHOP = 12, SHOPS = 13, PCT = 14, SAVE = 15, MULTI = 16, F = 17, CPCT = 18;
+	var ID = 0, HREF = 1, NAME = 2, BRAND = 3, IMG = 4, PRICE = 5, KR = 6, WAS = 7, WSRC = 8, SALE = 9, FOLD = 10, STOCK = 11, SHOP = 12, SHOPS = 13, PCT = 14, SAVE = 15, MULTI = 16, F = 17, CPCT = 18;
 	var chev = (cat.querySelector('.fsec summary svg') || {}).outerHTML || '';
 	[].forEach.call(cat.querySelectorAll('.empty'), function (n) { n.classList.add('empty--server'); });
 
@@ -94,7 +94,7 @@
 		var img = it[IMG] ? '<img src="' + esc(/^https?:/.test(it[IMG]) ? it[IMG] : C.home + it[IMG]) + '" alt="' + esc(it[NAME]) + '"' + (n > 2 ? ' loading="lazy"' : '') + ' decoding="async">' : '<span class="pcard__ph">' + I.ph + '</span>';
 		var price = was ? '<span class="is-sale">' + esc(it[KR]) + '</span><s title="' + esc(it[WSRC] === 2 ? T.shopWas : T.refWas) + '">' + esc(was) + '</s>' : '<span>' + esc(it[KR]) + '</span>';
 		var shop = it[SALE] ? fmt(T.saleAt, it[SHOP]) : (it[SHOPS] > 1 ? fmt(T.cheapest, it[SHOP], it[SHOPS]) : fmt(T.at, it[SHOP]));
-		return '<a href="' + esc(it[URL]) + '" class="pcard"><span class="pcard__img">' + img + '<span class="pcard__badges">' + badges + '</span></span><span class="pcard__body">' +
+		return '<a href="' + esc(it[HREF]) + '" class="pcard"><span class="pcard__img">' + img + '<span class="pcard__badges">' + badges + '</span></span><span class="pcard__body">' +
 			(it[BRAND] ? '<span class="pcard__brand">' + esc(it[BRAND]) + '</span>' : '') + '<span class="pcard__name">' + esc(it[NAME]) + '</span><span class="pcard__price">' + price + '</span><span class="pcard__shop">' + esc(shop) + '</span></span></a>';
 	}
 
