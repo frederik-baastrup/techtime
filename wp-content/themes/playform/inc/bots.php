@@ -87,27 +87,6 @@ add_filter( 'pre_option_woocommerce_analytics_enabled', static fn() => 'no' );
 add_filter( 'pre_option_woocommerce_feature_marketplace_enabled', static fn() => 'no' );
 add_filter( 'action_scheduler_retention_period', static fn() => DAY_IN_SECONDS );
 
-/*
- * Angreb 8.–9. dec. 2026: ca. 100 kald i sekundet på /lyd/?maerke=… fra tusindvis af IP-adresser med en browser, der
- * klarer JS-tjekket (436.000 CPU-sekunder på et døgn). Mærkefilteret via adressen afvises derfor allerede i .htaccess,
- * før PHP starter. Blokken lægges øverst i .htaccess én gang (version i option), så WordPress' egne regler ikke kommer først.
- */
-add_action(
-	'init',
-	static function () {
-		if ( get_option( 'playform_htaccess_block_v' ) === '1' ) {
-			return;
-		}
-		$file = ABSPATH . '.htaccess';
-		if ( ! is_writable( $file ) ) {
-			return;
-		}
-		$old   = (string) file_get_contents( $file ); // phpcs:ignore
-		$old   = preg_replace( '~# BEGIN Playform-blok.*?# END Playform-blok\s*~s', '', $old );
-		$block = "# BEGIN Playform-blok\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteCond %{QUERY_STRING} (^|&)maerke= [NC]\nRewriteRule ^ - [F,L]\n</IfModule>\n# END Playform-blok\n\n";
-		if ( false !== file_put_contents( $file, $block . $old ) ) { // phpcs:ignore
-			update_option( 'playform_htaccess_block_v', '1', false );
-		}
-	},
-	1
-);
+// Angrebet 8.–9. dec. 2026 (/lyd/?maerke=…): filtrene ligger nu i browseren, og .htaccess flytter filterparametre
+// til #-delen, før PHP starter – se inc/catalog-js.php.
+
