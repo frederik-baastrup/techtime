@@ -162,8 +162,8 @@ function playform_catalog_js_config(): string {
 	$sv = str_starts_with( get_locale(), 'sv' );
 	$t  = $sv ? [
 		'sale' => 'Erbjudande', 'saleAt' => 'Erbjudande hos %s', 'cheapest' => 'Billigast hos %s · %d butiker', 'at' => 'Hos %s',
-		'out' => 'Slut i lager', 'fold' => 'Hopfällbar', 'shopWas' => 'Butikens tidigare pris', 'refWas' => 'Lägsta pris 30 dagar före erbjudandet',
-		'more' => 'Visa fler (%d)', 'less' => 'Visa färre', 'products' => 'produkter', 'page' => 'Sida %d av %d · %d produkter per sida',
+		'out' => 'Ej i lager', 'fold' => 'Hopfällbar', 'shopWas' => 'Butikens tidigare pris', 'refWas' => 'Lägsta pris 30 dagar före erbjudandet',
+		'more' => 'Visa fler (%d)', 'less' => 'Visa färre', 'products' => 'produkter', X,
 		'none' => 'Inga produkter matchar dina filter', 'noneSub' => 'Stäng av några filter och försök igen.', 'reset' => 'Nollställ filter', 'resetShort' => 'Nollställ',
 		'remove' => 'Ta bort filter %s', 'prev' => 'Föregående sida', 'next' => 'Nästa sida', 'allPrices' => 'Alla priser',
 	] : [
