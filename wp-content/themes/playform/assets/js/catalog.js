@@ -242,7 +242,7 @@
 		var path = u.pathname.replace(/\/(page|side|sida)\/(\d+)\/?$/, '/');
 		if (path !== base()) return;
 		e.preventDefault();
-		var st = parse(u.hash || u.search);
+		var st = parse(u.search.slice(1) + '&' + (u.hash === '#produkter' ? '' : u.hash.slice(1)));
 		var m = u.pathname.match(/\/(page|side|sida)\/(\d+)\/?$/);
 		if (m && !u.hash) {
 			st = parse(location.hash);
