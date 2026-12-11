@@ -33,7 +33,7 @@ return [
 <p>Provisionen, hvilken butik der sælger produktet, og betaling for en plads. Ingen kan købe sig ind i vores guides. Læs, <a href="/saadan-tjener-vi-penge/">hvordan vi tjener penge</a>.</p>
 
 <h2>Sådan indgår AI</h2>
-<p>Vi bruger AI til at gennemgå de mange tusinde produkter fra butikkerne, finde anmeldelser af præcis samme model og skrive guider og produkttekster. AI'en arbejder kun med butikkernes egne oplysninger og anmeldelserne og må ikke opfinde specifikationer; et automatisk faktatjek sikrer, at alle tal findes i butikkens data. Frederik Baastrup er ansvarlig redaktør og retter fejl, så snart vi hører om dem.</p>
+<p>Vi bruger AI til at gennemgå de mange tusinde produkter fra butikkerne, finde anmeldelser af præcis samme model og skrive guider og produkttekster. AI'en arbejder kun med butikkernes egne oplysninger og anmeldelserne og må ikke opfinde specifikationer; et automatisk faktatjek sikrer, at alle tal findes i butikkens data. Frederik Jensen er ansvarlig redaktør og retter fejl, så snart vi hører om dem.</p>
 
 <h2>Hvad vi ikke kan bedømme</h2>
 <p>Hvordan lyden føles efter tre timer, om hængslet på en bærbar holder i fire år, og hvor godt en robotstøvsuger klarer netop dit gulv – det viser kun brug. Læs gerne andres erfaringer, og tjek altid pris og levering hos butikken, før du køber.</p>
