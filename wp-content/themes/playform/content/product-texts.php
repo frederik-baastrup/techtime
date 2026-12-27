@@ -4375,4 +4375,5 @@ return [	[ 'eans' => [ '0195951378923' ], 'html' => '<p>AirPods 5 er Apples open
 	[ 'eans' => [ '6941812702048' ], 'html' => '<p>L1 Pro er Xiaomis sorte smartprojektor til hjemmebiografen, hvor film og serier vises i Full HD-opløsningen 1920 x 1080.</p><ul><li>400 ANSI lumens</li><li>1920 x 1080</li></ul>' ],
 	[ 'eans' => [ '1210002635448' ], 'html' => '<p>Går der hår i børsten hjemme hos jer, er Tapo RV30 Max Plus Gen2 interessant: TP-Link har bygget den til at fjerne hår fra gulvet og selv frigøre det i docken.</p>' ],
 	[ 'eans' => [ '8717249401261' ], 'html' => '<p>Club3D\'s slanke minidock kobler til en USB-A-port og giver billede i 4K UHD ved 30Hz, netværk med kabel og et stik til hovedtelefoner.</p>' ],
+	[ 'eans' => [ '5397184961735' ], 'html' => '<p>Ét USB-C-kabel til Dell WD25 samler skrivebordet: docken kan levere op til 100 W strøm til computeren og har kablet netværk til en stabil forbindelse.</p>' ],
 ];
