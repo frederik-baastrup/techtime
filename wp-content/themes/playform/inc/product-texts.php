@@ -2,7 +2,7 @@
 /**
  * Håndskrevne produkttekster (content/product-texts.php): skrevet ud fra feed-data efter de samme regler som
  * AiWriter (kun fakta fra dataene, kort og unik tekst). Lægges på produkterne efter udrulning i portioner via cron.
- * Produktet findes via EAN i tilbudstabellen. En tekst, der allerede er godkendt (fra AI-jobbet eller redaktøren),
+ * Produktet findes via EAN – eller butik og produktnummer ('ids') – i tilbudstabellen. En tekst, der allerede er godkendt (fra AI-jobbet eller redaktøren),
  * røres ikke; AI-jobbet springer produkter med tekst over (_pf_ai_status = approved).
  */
 
@@ -56,11 +56,23 @@ add_action(
 		$batch  = array_slice( $list, $pos, 150 );
 		foreach ( $batch as $t ) {
 			$eans = array_values( array_filter( array_map( 'strval', (array) ( $t['eans'] ?? [] ) ) ) );
-			if ( ! $eans || empty( $t['html'] ) ) {
+			$ids  = array_values( array_filter( array_map( 'strval', (array) ( $t['ids'] ?? [] ) ) ) );
+			if ( ( ! $eans && ! $ids ) || empty( $t['html'] ) ) {
 				continue;
 			}
-			$in  = implode( ',', array_fill( 0, count( $eans ), '%s' ) );
-			$pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT product_id FROM $table WHERE ean IN ($in) AND product_id > 0 ORDER BY id LIMIT 1", ...$eans ) ); // phpcs:ignore
+			$pid = 0;
+			if ( $eans ) {
+				$in  = implode( ',', array_fill( 0, count( $eans ), '%s' ) );
+				$pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT product_id FROM $table WHERE ean IN ($in) AND product_id > 0 ORDER BY id LIMIT 1", ...$eans ) ); // phpcs:ignore
+			}
+			// Varer uden EAN findes via butik og butikkens produktnummer ('butik:nummer').
+			foreach ( $pid ? [] : $ids as $key ) {
+				[ $shop, $shop_id ] = array_pad( explode( ':', $key, 2 ), 2, '' );
+				$pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT product_id FROM $table WHERE shop = %s AND shop_product_id = %s AND product_id > 0", $shop, $shop_id ) ); // phpcs:ignore
+				if ( $pid ) {
+					break;
+				}
+			}
 			if ( ! $pid || get_post_meta( $pid, '_pf_ai_status', true ) === 'approved' ) {
 				continue;
 			}
