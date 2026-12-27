@@ -4373,4 +4373,6 @@ return [	[ 'eans' => [ '0195951378923' ], 'html' => '<p>AirPods 5 er Apples open
 	[ 'eans' => [ '5901292530198' ], 'html' => '<p>Stort format til filmaftenen: TCL 65P8L fylder 65" ud med QLED, Quantum Dot og Mini-LED, og Google TV giver dig apps og søgning ét sted.</p><ul><li>4K UHD (3840 x 2160)</li><li>HDR</li></ul>' ],
 	[ 'eans' => [ '6935670509369' ], 'html' => '<p>XGIMI Horizon 20 henter lyset fra en tredobbelt RGB-laser, der skal give præcise farver og dybde i billedet, når filmen rulles ud i stort format.</p><ul><li>3840 x 2160</li><li>3200 ISO-lumen</li><li>Kontrast 20.000:1</li></ul>' ],
 	[ 'eans' => [ '6941812702048' ], 'html' => '<p>L1 Pro er Xiaomis sorte smartprojektor til hjemmebiografen, hvor film og serier vises i Full HD-opløsningen 1920 x 1080.</p><ul><li>400 ANSI lumens</li><li>1920 x 1080</li></ul>' ],
+	[ 'eans' => [ '1210002635448' ], 'html' => '<p>Går der hår i børsten hjemme hos jer, er Tapo RV30 Max Plus Gen2 interessant: TP-Link har bygget den til at fjerne hår fra gulvet og selv frigøre det i docken.</p>' ],
+	[ 'eans' => [ '8717249401261' ], 'html' => '<p>Club3D\'s slanke minidock kobler til en USB-A-port og giver billede i 4K UHD ved 30Hz, netværk med kabel og et stik til hovedtelefoner.</p>' ],
 ];
