@@ -8,26 +8,24 @@ return [
 	'excerpt' => 'Techtime sammenligner elektronik fra de butikker, vi samarbejder med: lyd, TV, computere, gaming og smart home. Læs om holdningen bag og hvem der driver siden.',
 	'labels'  => [ 'more' => 'Se profil og artikler', 'owner' => 'Ejer', 'editor' => 'Ansvarlig redaktør', 'shops' => 'Butikker, vi samarbejder med', 'shops_url' => '/vores-butikker/', 'contact' => 'Kontakt' ],
 	'html'    => <<<'HTML'
-<p class="lead">Ny teknologi er fuld af forkortelser, og de fleste af dem behøver du ikke kende. Techtime oversætter de vigtigste og viser, hvad udstyret koster lige nu.</p>
+<p class="lead">Techtime er din genvej til elektronik. Vi samler lyd, TV, computere, gaming og smart home fra flere danske butikker og gør det lettere at sammenligne.</p>
 
-<h2>Hvad laver Techtime?</h2>
-<p>Vi samler høretelefoner, TV, computere, gamingudstyr, kameraer og smart home fra <a href="/vores-butikker/">en række danske butikker</a>. Forhandler flere af dem den samme model, viser vi priserne ved siden af hinanden. Du klikker videre til den butik, du foretrækker, og handler der.</p>
-<p><a href="/koebsguide/">Købsguiderne</a> er skrevet efter behov og budget frem for efter nyeste model. Derfor finder du guides som høretelefoner under et bestemt beløb og ikke en ny artikel, hver gang en producent skifter et tal i navnet.</p>
+<h2>Hvad er Techtime?</h2>
+<p>Der kommer hele tiden ny teknologi, og det kan være svært at følge med. På Techtime får du et overblik over, hvad der findes, og hvad det koster lige nu. Du behøver ikke være ekspert for at bruge siden.</p>
+<p>Udvalget kommer fra <a href="/vores-butikker/">de butikker, vi samarbejder med</a>, og omfatter blandt andet høretelefoner, højttalere, fjernsyn, bærbare computere, tablets, kameraer og netværksudstyr. Sælger flere butikker den samme model, kan du se priserne samlet. De bliver opdateret hver dag.</p>
 
-<h2>Redaktøren</h2>
+<h2>Guides i et sprog, man forstår</h2>
+<p>Vores <a href="/koebsguide/">købsguides</a> tager udgangspunkt i, hvad du skal bruge udstyret til, og hvad du vil give for det. Vi forklarer de begreber, der har betydning, og ender med en kort liste over gode bud, så du kan komme videre med dagen.</p>
+
+<h2>Mød redaktøren</h2>
 {WHO}
-<p>Techtime redigeres af Frederik Jensen, der til daglig arbejder med webdesign i sin egen virksomhed, Mondae. Det er også Mondae, der ejer og udgiver Techtime.</p>
+<p>Techtime redigeres af Frederik Jensen, der til daglig arbejder med webdesign og digitale løsninger i sin egen virksomhed, Mondae. Mondae ejer og udgiver siden.</p>
 
-<h2>Spilleregler</h2>
-<ul>
-<li><strong>Ingen påståede test.</strong> Vi måler ikke lyd eller batteritid. Guiderne er en vurdering af specifikationer, pris og andres anmeldelser. <a href="/saadan-vaelger-vi-produkter/">Se fremgangsmåden</a>.</li>
-<li><strong>AI er et værktøj, ikke en undskyldning.</strong> Vi bruger den til at skrive, men en fejl er stadig vores fejl.</li>
-<li><strong>Reklame skal kunne ses.</strong> Links til butikkerne er reklamelinks, og betalte artikler er mærket "Annonce".</li>
-<li><strong>Du betaler ikke for os.</strong> Vores indtægt er provision fra butikkerne. <a href="/saadan-tjener-vi-penge/">Sådan hænger økonomien sammen</a>.</li>
-</ul>
+<h2>Fra sammenligning til køb</h2>
+<p>Har du fundet det rigtige, klikker du videre og køber direkte i butikken. Techtime koster ikke noget at bruge, fordi vi får provision af de køb, der begynder her. Læs om <a href="/saadan-vaelger-vi-produkter/">vores måde at vælge produkter på</a>, og <a href="/saadan-tjener-vi-penge/">hvordan vi tjener penge</a>.</p>
 
-<h2>Fejl, forslag og spørgsmål</h2>
-<p>Skriv til {MAIL}. Vi kan rette det, der står på Techtime, men har ikke adgang til din ordre. Garanti, levering og fortrydelse går gennem butikken.</p>
+<h2>Kontakt Techtime</h2>
+<p>Spørgsmål, idéer og rettelser er velkomne på {MAIL}.</p>
 {FACTS}
 HTML,
 ];
